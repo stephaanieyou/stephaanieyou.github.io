@@ -1,0 +1,353 @@
+---
+// ── Frontmatter ────────────────────────────────────────────────
+// Everything between the --- fences runs when Astro builds the page,
+// not in the visitor's browser. Use it to gather data for the HTML below.
+
+// Ask Vite (Astro's bundler) for a URL to every SVG in /art.
+const artUrls = import.meta.glob('../../art/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+const url = (name: string) => artUrls[`../../art/${name}.svg`] as string;
+
+// Back-to-front stacking order for the soup: first item is drawn first (bottom).
+// (The table is handled separately so it can stretch to the window's width.)
+const layers = [
+  'bowl',
+  'broth',
+  'noodles',
+  'veggies',
+  'wonton-1',
+  'wonton-2',
+  'wonton-3',
+];
+
+// The spoons are imported as raw SVG text so they can be inlined.
+// Inline SVG lets clicks land only on the painted spoon, not its
+// transparent background.
+import spoonInBowl from '../../art/spoon-in-bowl.svg?raw';
+import spoonLifted from '../../art/spoon-lifted.svg?raw';
+
+// ── Spoon geometry ──
+// Measured from the art, in design px (the 1440×900 scene). Both drawings
+// are the same spoon, just placed differently:
+//   • on the table: upright, its middle at tableMid (drawn empty)
+//   • in the bowl:  turned 31.6° counter-clockwise, its middle at bowlMid
+//                   (drawn with broth in the scoop)
+// If you redraw or move either spoon, these numbers need re-measuring.
+const SPOON = {
+  tableBox: { x: 381, y: 344, w: 90, h: 201 }, // crop around the table spoon
+  bowlBox: { x: 769, y: 533, w: 133, h: 186 }, // crop around the in-bowl spoon
+  tableMid: { x: 425.6, y: 444.5 },
+  bowlMid: { x: 839.3, y: 629.7 },
+  bowlAngle: -31.6,
+  scoop: { x: 1, y: -56 }, // middle of the scoop, measured from the spoon's middle (upright)
+};
+
+// Crop a full-canvas spoon SVG down to just the spoon, so each spoon is a
+// small element that's cheap to move, rotate and shadow.
+const crop = (svg: string, b: typeof SPOON.tableBox) =>
+  svg.replace('viewBox="0 0 2880 1800"', `viewBox="${b.x * 2} ${b.y * 2} ${b.w * 2} ${b.h * 2}"`);
+
+// Put a cropped spoon back where it was in the scene, and make it turn
+// around the middle of the spoon.
+const place = (b: typeof SPOON.tableBox, mid: typeof SPOON.tableMid) =>
+  `left: ${b.x}px; top: ${b.y}px; width: ${b.w}px; height: ${b.h}px;` +
+  `transform-origin: ${mid.x - b.x}px ${mid.y - b.y}px;`;
+
+// The art that counts as "the bowl" when deciding if the spoon has left it.
+const PLATE_ART = [url('bowl'), url('broth')];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wonton Soup</title>
+  </head>
+  <body>
+    <main id="stage" aria-label="A bowl of wonton soup">
+      <div id="table" style={`border-image-source: url(${url('table')})`} />
+
+      <div id="scene" data-spoon="bowl">
+        {layers.map((name) => (
+          <img class="layer" src={url(name)} alt="" draggable="false" />
+        ))}
+
+        <!-- Two drawings of the same spoon. They always move together,
+             and only one is visible at a time. -->
+        <div
+          class="spoon"
+          id="spoon-with-broth"
+          set:html={crop(spoonInBowl, SPOON.bowlBox)}
+          style={place(SPOON.bowlBox, SPOON.bowlMid)}
+        />
+        <div
+          class="spoon"
+          id="spoon-empty"
+          set:html={crop(spoonLifted, SPOON.tableBox)}
+          style={place(SPOON.tableBox, SPOON.tableMid) + 'opacity: 0;'}
+        />
+      </div>
+    </main>
+
+    <script is:inline>
+      // ── Scale the stage to fit the window ──
+      // The scene (1440×900) always fits fully on screen. The stage is
+      // then made as wide as the window, so the table spans edge to edge.
+      const stage = document.getElementById('stage');
+      function fit() {
+        const scale = Math.min(innerWidth / 1440, innerHeight / 900);
+        stage.style.setProperty('--scale', scale);
+        stage.style.width = innerWidth / scale + 'px';
+      }
+      fit();
+      addEventListener('resize', fit);
+    </script>
+
+    <script define:vars={{ SPOON, PLATE_ART }}>
+      // ── Spoon animation ──
+      // `define:vars` hands SPOON and PLATE_ART from the frontmatter to this script.
+      const scene = document.getElementById('scene');
+      const full = document.getElementById('spoon-with-broth');
+      const empty = document.getElementById('spoon-empty');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const DURATION = 1200; // milliseconds, each way
+
+      // A "pose" says where the spoon is, measured from its resting spot on
+      // the table: x/y offset (px), rot (degrees), s (scale), and lift
+      // (0 = touching something, 1 = highest point).
+      const TABLE = { x: 0, y: 0, rot: 0 };
+      const BOWL = {
+        x: SPOON.bowlMid.x - SPOON.tableMid.x,
+        y: SPOON.bowlMid.y - SPOON.tableMid.y,
+        rot: SPOON.bowlAngle,
+      };
+
+      // Which way the scoop points while in the bowl, for the scooping push.
+      const a = ((SPOON.bowlAngle - 90) * Math.PI) / 180;
+      const PUSH = 18;
+      const SCOOPED = { x: BOWL.x + PUSH * Math.cos(a), y: BOWL.y + PUSH * Math.sin(a) };
+
+      // The curve between bowl and table: a control point pushed off to one
+      // side of the straight line, so the spoon swings up and over the rim.
+      const ARC = 170;
+      const dx = BOWL.x - TABLE.x, dy = BOWL.y - TABLE.y, len = Math.hypot(dx, dy);
+      const CURVE = { x: dx / 2 + (dy / len) * ARC, y: dy / 2 - (dx / len) * ARC };
+
+      // ── Little math helpers ──
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const curve = (p0, p1, t) => ({ // quadratic Bézier through CURVE
+        x: (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * CURVE.x + t * t * p1.x,
+        y: (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * CURVE.y + t * t * p1.y,
+      });
+      // Lifting the spoon toward the viewer makes it bigger.
+      const liftScale = (lift) => 1 + 0.14 * lift;
+
+      // ── Taking the spoon out: scoop, lift, swing over, set down ──
+      const SCOOP = 0.2; // first 20% of the time is the scooping push
+      function takeOut(t) {
+        if (t < SCOOP) {
+          const k = t / SCOOP;
+          return {
+            x: lerp(BOWL.x, SCOOPED.x, ease(k)),
+            y: lerp(BOWL.y, SCOOPED.y, ease(k)),
+            rot: BOWL.rot + 6 * Math.sin(Math.PI * k), // little twist of the wrist
+            s: 1 - 0.05 * Math.sin(Math.PI * k), // dips into the soup
+            lift: 0,
+          };
+        }
+        const e = ease((t - SCOOP) / (1 - SCOOP));
+        const lift = Math.sin(Math.PI * e);
+        return { ...curve(SCOOPED, TABLE, e), rot: lerp(BOWL.rot, TABLE.rot, e), s: liftScale(lift), lift };
+      }
+
+      // ── Putting it back: lift, swing over, sink into the soup ──
+      const TRAVEL = 0.78; // after 78% of the time, the spoon goes into the soup
+      function putIn(t) {
+        if (t < TRAVEL) {
+          const e = ease(t / TRAVEL);
+          const lift = Math.sin(Math.PI * e);
+          return { ...curve(TABLE, SCOOPED, e), rot: lerp(TABLE.rot, BOWL.rot, e), s: liftScale(lift), lift };
+        }
+        const k = (t - TRAVEL) / (1 - TRAVEL);
+        return {
+          x: lerp(SCOOPED.x, BOWL.x, ease(k)),
+          y: lerp(SCOOPED.y, BOWL.y, ease(k)),
+          rot: BOWL.rot - 4 * Math.sin(Math.PI * k),
+          s: 1 - 0.05 * Math.sin(Math.PI * k), // sinks in, then settles
+          lift: 0,
+        };
+      }
+
+      // ── Is a point over the bowl? ──
+      // Draw the bowl + broth art into an invisible canvas once, then check
+      // whether a given point lands on a painted pixel.
+      const overPlate = (async () => {
+        const c = document.createElement('canvas');
+        c.width = 1440;
+        c.height = 900;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        for (const src of PLATE_ART) {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          g.drawImage(img, 0, 0, 1440, 900);
+        }
+        const alpha = g.getImageData(0, 0, 1440, 900).data;
+        return ({ x, y }) => {
+          x = Math.round(x);
+          y = Math.round(y);
+          return x >= 0 && y >= 0 && x < 1440 && y < 900 && alpha[(y * 1440 + x) * 4 + 3] > 40;
+        };
+      })().catch(() => () => false); // if it fails, just swap right after the scoop
+
+      // Where the middle of the scoop is for a given pose, in scene px.
+      function scoopPoint(p) {
+        const r = (p.rot * Math.PI) / 180, ox = SPOON.scoop.x * p.s, oy = SPOON.scoop.y * p.s;
+        return {
+          x: SPOON.tableMid.x + p.x + ox * Math.cos(r) - oy * Math.sin(r),
+          y: SPOON.tableMid.y + p.y + ox * Math.sin(r) + oy * Math.cos(r),
+        };
+      }
+
+      // Turn a pose into CSS movement for each drawing. Each one moves relative
+      // to its own resting spot, so the two always line up exactly.
+      function motion(p, home) {
+        const h = p.lift;
+        return {
+          transform: `translate(${p.x - home.x}px, ${p.y - home.y}px) rotate(${p.rot - home.rot}deg) scale(${p.s})`,
+          filter: `drop-shadow(${5 * h}px ${12 * h}px ${2 + 8 * h}px rgba(60, 40, 20, ${0.3 * h}))`,
+        };
+      }
+
+      // Opacity that stays at `from`, then flips to `to` at moment `at` (0–1).
+      const flip = (from, to, at) => [
+        { opacity: from, offset: 0 },
+        { opacity: from, offset: at },
+        { opacity: to, offset: at },
+        { opacity: to, offset: 1 },
+      ];
+
+      // Sample the motion 60 times and hand it to the browser to play.
+      function play(path, swapAt, endState) {
+        scene.dataset.spoon = 'moving'; // ignore clicks mid-flight
+        const poses = Array.from({ length: 61 }, (_, i) => path(i / 60));
+        const at = swapAt(poses);
+        const toTable = endState === 'table';
+
+        const opts = { duration: reduceMotion ? 1 : DURATION, fill: 'forwards' };
+        const anims = [
+          full.animate(poses.map((p) => motion(p, BOWL)), opts),
+          empty.animate(poses.map((p) => motion(p, TABLE)), opts),
+          full.animate(flip(toTable ? 1 : 0, toTable ? 0 : 1, at), opts),
+          empty.animate(flip(toTable ? 0 : 1, toTable ? 1 : 0, at), opts),
+        ];
+        anims[0].finished.then(() => {
+          anims.forEach((anim) => { anim.commitStyles(); anim.cancel(); });
+          full.style.filter = empty.style.filter = 'none';
+          scene.dataset.spoon = endState;
+        });
+      }
+
+      // Taking out: keep the broth until the scoop has left the bowl.
+      full.addEventListener('click', async () => {
+        if (scene.dataset.spoon !== 'bowl') return;
+        const isOverPlate = await overPlate;
+        play(takeOut, (poses) => {
+          const i = poses.findIndex((p, i) => i / 60 >= SCOOP && !isOverPlate(scoopPoint(p)));
+          return i === -1 ? 1 : i / 60;
+        }, 'table');
+      });
+
+      // Putting in: stay empty until the spoon goes into the soup.
+      empty.addEventListener('click', () => {
+        if (scene.dataset.spoon !== 'table') return;
+        play(putIn, () => TRAVEL, 'bowl');
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #f4efe4; /* off-white for the whole page */
+  }
+
+  /* The stage is 900 "design pixels" tall and at least 1440 wide (the
+     script widens it to match the window). We center it and shrink/grow
+     it as one unit with transform: scale(). */
+  #stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center;
+    overflow: hidden;
+  }
+
+  /* The table fills the whole stage using 9-slice (border-image):
+     the art is cut 240 source px (= 120 design px) in from each edge.
+     Corners stay as drawn; only the straight edges stretch, so the
+     line thickness never changes. */
+  #table {
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-width: 120px;
+    border-image-slice: 240 fill;
+    border-image-repeat: stretch;
+    pointer-events: none;
+  }
+
+  /* The soup scene keeps its original 1440×900 size, centered on the table. */
+  #scene {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1440px;
+    height: 900px;
+    margin-left: -720px;
+  }
+
+  /* Every soup layer fills the whole scene; DOM order = stacking order. */
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  /* Nothing is clickable by default... */
+  .layer,
+  .spoon {
+    pointer-events: none;
+  }
+  .spoon {
+    position: absolute;
+    will-change: transform, opacity;
+  }
+  .spoon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ...except the painted shapes of whichever spoon is currently resting. */
+  #scene[data-spoon='bowl'] #spoon-with-broth svg *,
+  #scene[data-spoon='table'] #spoon-empty svg * {
+    pointer-events: visiblePainted;
+    cursor: pointer;
+  }
+</style>

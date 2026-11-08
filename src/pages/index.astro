@@ -1,0 +1,329 @@
+---
+// ── Frontmatter ────────────────────────────────────────────────
+// Everything between the --- fences runs when Astro builds the page,
+// not in the visitor's browser. Use it to gather data for the HTML below.
+import { SPOON } from '../scripts/spoon-geometry.js';
+
+// Ask Vite (Astro's bundler) for a URL to every SVG in /art.
+const artUrls = import.meta.glob('../../art/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+const url = (name: string) => artUrls[`../../art/${name}.svg`] as string;
+
+// Back-to-front stacking order for the soup: first item is drawn first (bottom).
+// (The table is handled separately so it can stretch to the window's width.)
+const layers = [
+  'bowl',
+  'broth',
+  'noodles',
+  'veggies',
+  'wonton-1',
+  'wonton-2',
+  'wonton-3',
+];
+
+// The spoons are imported as raw SVG text so they can be inlined. Inline
+// SVG lets clicks land only on the painted spoon, not its transparent
+// background.
+import spoonInBowl from '../../art/spoon-in-bowl.svg?raw';
+import spoonLifted from '../../art/spoon-lifted.svg?raw';
+
+type Spot = { box: { x: number; y: number; w: number; h: number }; mid: { x: number; y: number } };
+
+// Crop a full-canvas spoon SVG down to just the spoon.
+const crop = (svg: string, { box }: Spot) =>
+  svg.replace('viewBox="0 0 2880 1800"', `viewBox="${box.x * 2} ${box.y * 2} ${box.w * 2} ${box.h * 2}"`);
+
+// Put a cropped spoon back at its spot in the scene, turning around its middle.
+const place = ({ box, mid }: Spot) =>
+  `left: ${box.x}px; top: ${box.y}px; width: ${box.w}px; height: ${box.h}px;` +
+  `transform-origin: ${mid.x - box.x}px ${mid.y - box.y}px;`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>you, 食飯!</title>
+  </head>
+  <body>
+    <main id="stage" aria-label="A bowl of wonton soup">
+      <div id="table" style={`border-image-source: url(${url('table')})`} />
+
+      <div id="scene" data-spoon="table">
+        {layers.map((name) => (
+          <img class="layer" src={url(name)} alt="" draggable="false" />
+        ))}
+
+        <!-- Two drawings of the same spoon, each a real button (Tab reaches
+             it, Enter/Space press it). Only one is visible at a time; the
+             spoon starts on the table. -->
+        <button
+          class="spoon-button"
+          id="spoon-bowl"
+          type="button"
+          aria-label="About me"
+          style={place(SPOON.bowl) + 'visibility: hidden; opacity: 0;'}
+          set:html={crop(spoonInBowl, SPOON.bowl)}
+        />
+        <button
+          class="spoon-button"
+          id="spoon-table"
+          type="button"
+          aria-label="Put the spoon in the soup"
+          style={place(SPOON.table)}
+          set:html={crop(spoonLifted, SPOON.table)}
+        />
+      </div>
+    </main>
+
+    <!-- Full-screen layer where the spoon zooms toward you. -->
+    <div id="zoom-layer" aria-hidden="true">
+      <div id="broth-fill"></div>
+    </div>
+
+    <!-- The About Me panel. A <dialog> opened with showModal() keeps focus
+         inside it and makes the page behind it un-clickable. -->
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="about-close-row">
+        <span class="about-close-hint">click to close or press <kbd>esc</kbd></span>
+        <button id="about-close" type="button" aria-label="Close About me">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" /></svg>
+        </button>
+      </div>
+      <div class="about-content">
+        <h2 id="about-title">About me</h2>
+        <p>
+          Placeholder text. This is where a short introduction goes: who you are,
+          what you make, and what you care about.
+        </p>
+        <p>
+          A second paragraph of placeholder text, for things like where you've
+          worked, what you're into lately, or how to get in touch.
+        </p>
+      </div>
+    </dialog>
+
+    <script is:inline>
+      // ── Scale the stage to fit the window ──
+      // The scene (1440×900) always fits fully on screen. The stage is
+      // then made as wide as the window, so the table spans edge to edge.
+      const stage = document.getElementById('stage');
+      function fit() {
+        const scale = Math.min(innerWidth / 1440, innerHeight / 900);
+        stage.style.setProperty('--scale', scale);
+        stage.style.width = innerWidth / scale + 'px';
+      }
+      fit();
+      addEventListener('resize', fit);
+    </script>
+
+    <script>
+      // What clicking the spoon does (moving it, opening About Me) lives in
+      // src/scripts/. This file loads the others it needs.
+      import '../scripts/spoon-controls.js';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --broth: #efddb0; /* sampled from art/broth.svg */
+    --green: #2b6a4e; /* the table's green */
+    --ink: #2a2418;
+  }
+
+  html,
+  body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #f4efe4; /* off-white for the whole page */
+  }
+
+  /* The stage is 900 "design pixels" tall and at least 1440 wide (the
+     script widens it to match the window). We center it and shrink/grow
+     it as one unit with transform: scale(). */
+  #stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center;
+    overflow: hidden;
+  }
+
+  /* The table fills the whole stage using 9-slice (border-image):
+     the art is cut 240 source px (= 120 design px) in from each edge.
+     Corners stay as drawn; only the straight edges stretch, so the
+     line thickness never changes. */
+  #table {
+    position: absolute;
+    inset: 0;
+    border-style: solid;
+    border-width: 120px;
+    border-image-slice: 240 fill;
+    border-image-repeat: stretch;
+    pointer-events: none;
+  }
+
+  /* The soup scene keeps its original 1440×900 size, centered on the table. */
+  #scene {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1440px;
+    height: 900px;
+    margin-left: -720px;
+  }
+
+  /* Every soup layer fills the whole scene; DOM order = stacking order. */
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ── The spoon buttons ── */
+  .spoon-button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    user-select: none;
+    pointer-events: none; /* only the painted spoon shapes take clicks (below) */
+  }
+  .spoon-button svg,
+  .flyer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .spoon-button svg * {
+    pointer-events: visiblePainted;
+    cursor: pointer;
+  }
+  .spoon-button:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 4px;
+    border-radius: 16px;
+  }
+
+  /* Hover (or keyboard focus): a soft shadow, so it looks like you can
+     pick it up. Not while the spoon is moving. */
+  .spoon-button svg {
+    transition: filter 0.2s ease;
+  }
+  #scene:not([data-spoon='moving']) .spoon-button:is(:hover, :focus-visible) svg {
+    filter: drop-shadow(1px 2px 2px rgb(60 40 20 / 0.3)) drop-shadow(6px 12px 8px rgb(60 40 20 / 0.35));
+  }
+
+  /* ── Zoom layer: hidden until the spoon is clicked ── */
+  #zoom-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .flyer {
+    position: absolute;
+  }
+  #broth-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--broth);
+    opacity: 0;
+  }
+
+  /* ── About Me panel ── */
+  #about {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent; /* the broth layer behind is the background */
+    color: var(--ink);
+    opacity: 0; /* GSAP fades it in */
+    overflow: auto;
+  }
+  #about::backdrop {
+    background: transparent;
+  }
+  .about-content {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 18vh 24px 64px;
+    font: 18px/1.6 system-ui, -apple-system, sans-serif;
+  }
+  .about-content h2 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.1;
+    color: var(--green);
+  }
+  /* Top-right: "click to close or press [esc]" + the X button. */
+  .about-close-row {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--green);
+    font: 15px/1 system-ui, -apple-system, sans-serif;
+  }
+  /* <kbd> = a keyboard key, drawn like a little raised keycap. */
+  kbd {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 3px 7px 2px;
+    border: 1.5px solid currentColor;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    font: 600 12px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.04em;
+    vertical-align: 1px;
+  }
+  #about-close {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--green);
+    cursor: pointer;
+  }
+  #about-close:hover {
+    background: rgb(43 106 78 / 0.1);
+  }
+  #about-close:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+  }
+  #about-close svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+</style>
