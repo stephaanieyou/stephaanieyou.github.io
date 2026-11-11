@@ -5,8 +5,8 @@
 //   • #spoon-bowl:  broth in the scoop, used while it's over the bowl
 import { gsap } from 'gsap';
 import { SPOON } from './spoon-geometry.js';
-import bowlArt from '../../art/bowl.svg?url';
-import brothArt from '../../art/broth.svg?url';
+import bowlArt from '../../art/wonton-soup/bowl.svg?url';
+import brothArt from '../../art/wonton-soup/broth.svg?url';
 
 const tableSpoon = document.getElementById('spoon-table');
 const bowlSpoon = document.getElementById('spoon-bowl');

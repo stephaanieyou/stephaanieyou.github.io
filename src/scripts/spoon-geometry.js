@@ -4,13 +4,13 @@
 //
 // Both drawings are the same 181px-long spoon, placed differently.
 export const SPOON = {
-  // Resting on the table (art/spoon-lifted.svg): upright and empty.
+  // Resting on the table (art/wonton-soup/spoon-lifted.svg): upright and empty.
   table: {
     box: { x: 381, y: 344, w: 90, h: 201 }, // crop around the spoon
     mid: { x: 425.6, y: 444.5 }, // middle of the spoon (it turns around this point)
   },
 
-  // In the soup (art/spoon-in-bowl.svg): tilted, with broth in the scoop.
+  // In the soup (art/wonton-soup/spoon-in-bowl.svg): tilted, with broth in the scoop.
   bowl: {
     box: { x: 769, y: 533, w: 133, h: 186 },
     mid: { x: 839.3, y: 629.7 },

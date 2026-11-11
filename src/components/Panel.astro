@@ -1,0 +1,147 @@
+---
+// ── A full-screen panel (About, Projects, …) ───────────────────
+// Usage:
+//   <Panel id="about" label="About me" eyebrow="About" title="meet the chef">
+//     …the panel's content…
+//   </Panel>
+// The small label (eyebrow), the big script title, and the close row are
+// the same in every panel, so they live here. What goes between the tags
+// fills the <slot />. zoom-panel.js opens and closes it.
+interface Props {
+  id: string;
+  label: string; // what screen readers call it, e.g. "Close About me"
+  eyebrow: string; // the small capitals line, e.g. "About"
+  title: string; // the big script heading
+}
+const { id, label, eyebrow, title } = Astro.props;
+---
+
+<!-- A <dialog> opened with showModal() keeps focus inside it and makes the
+     page behind it un-clickable. -->
+<dialog id={id} class="panel" aria-labelledby={`${id}-eyebrow ${id}-title`}>
+  <div class="panel-close-row">
+    <span class="panel-close-hint">click to close or press <kbd>esc</kbd></span>
+    <button class="panel-close" type="button" aria-label={`Close ${label}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+    </button>
+  </div>
+  <div class="panel-content">
+    <!-- <hgroup> = a heading plus its label: the eyebrow is the small label
+         above, the title is the real heading. -->
+    <hgroup class="panel-heading">
+      <p class="panel-eyebrow" id={`${id}-eyebrow`}>{eyebrow}</p>
+      <h2 class="panel-title" id={`${id}-title`}>{title}</h2>
+    </hgroup>
+    <div class="panel-body">
+      <slot />
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* Each panel can set its own colors (see #about and #projects in
+     index.astro):
+       --panel-text:   the words
+       --panel-accent: the big title
+       --panel-ui:     the close row */
+  .panel {
+    --panel-text: var(--ink);
+    --panel-accent: var(--royal);
+    --panel-ui: var(--green);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent; /* the full-screen color behind is the background */
+    color: var(--panel-text);
+    opacity: 0; /* GSAP fades it in */
+    overflow: auto;
+  }
+  .panel::backdrop {
+    background: transparent;
+  }
+  .panel-content {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 18vh 24px 64px;
+    font: 18px/1.6 var(--font-sans);
+  }
+
+  /* Heading block: small capitals label, then the big script title. */
+  .panel-heading {
+    margin: 0 0 2rem;
+  }
+  .panel-eyebrow {
+    margin: 0;
+    font: 600 15px/1 var(--font-sans);
+    text-transform: uppercase; /* typed "About", shown as ABOUT */
+    letter-spacing: 0.2em;
+  }
+  .panel-title {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-script);
+    font-weight: normal; /* script fonts usually come in one weight */
+    font-size: clamp(3.5rem, 9vw, 6rem); /* scripts read small, so go big */
+    line-height: 1.1;
+    color: var(--panel-accent);
+  }
+  .panel-body p {
+    margin: 0 0 1.1em;
+  }
+
+  /* Top-right: "click to close or press [esc]" + the X button. */
+  .panel-close-row {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--panel-ui);
+    font: 15px/1 var(--font-sans);
+  }
+  /* <kbd> = a keyboard key, drawn like a little raised keycap. */
+  .panel kbd {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 3px 7px 2px;
+    border: 1.5px solid currentColor;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    font: 600 12px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.04em;
+    vertical-align: 1px;
+  }
+  .panel-close {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--panel-ui);
+    cursor: pointer;
+  }
+  .panel-close:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .panel-close:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+  .panel-close svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+</style>

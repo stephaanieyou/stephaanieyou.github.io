@@ -49,7 +49,16 @@ bowlSpoon.addEventListener('click', () => {
   // First click: wait a moment to see if a second one comes.
   waiting = setTimeout(() => {
     waiting = null;
-    setState('about');
-    openAbout(() => setState('bowl'));
+    // (openAbout returns false if the Projects panel got opened meanwhile.)
+    if (openAbout(() => setState('bowl'))) setState('about');
   }, DOUBLE_CLICK_MS);
 });
+
+// Straight to About me (the shortcuts at the top): if the spoon's on the
+// table, it dips into the soup first, then the usual zoom. Focus comes back
+// to `focusAfter` when About closes.
+export async function goToAbout(focusAfter) {
+  if (state() === 'moving' || state() === 'about' || waiting) return;
+  if (state() === 'table') await move('in');
+  if (openAbout(() => setState('bowl'), focusAfter)) setState('about');
+}
