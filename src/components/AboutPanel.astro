@@ -1,0 +1,491 @@
+---
+// ── About me: "meet the chef" ──────────────────────────────────
+// The page the wonton soup's spoon zooms into. Green, like the menu, with
+// cream words and the big title in the menu's yellow. Calmer than the rest
+// of the site: clean type and lots of room, with hand-drawn bits (the
+// polaroid, "me", "say hi") only as small accents.
+//
+// It's a <dialog class="panel"> like the other pages, so zoom-panel.js
+// opens and closes it. Its own parts (the entrance, "say hi") are wired in
+// about-spoon.js and about-panel.js. Anything with [data-panel-close]
+// closes it (the "back to the table" pill and the ✕), same as Esc.
+//
+// The photo is public/img/stephanie.jpg (cropped from about-me.JPG).
+import '@fontsource-variable/fraunces/opsz.css'; // headings
+import '@fontsource-variable/nunito'; // body text
+---
+
+<dialog id="about" class="panel about" aria-labelledby="about-title">
+  <div class="about-inner">
+    <div class="about-bar">
+      <button type="button" class="about-back" data-panel-close>
+        <span aria-hidden="true">←</span> back to the table
+      </button>
+      <button type="button" class="about-x" data-panel-close aria-label="Close About me">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
+      </button>
+    </div>
+
+    <div class="about-page">
+      <!-- Row 1: the polaroid, then the words -->
+      <div class="about-intro">
+        <figure class="polaroid" data-enter="drop">
+          <span class="polaroid-tape" aria-hidden="true"></span>
+          <img
+            class="polaroid-img"
+            src="/img/stephanie.jpg"
+            width="288"
+            height="300"
+            alt="Stephanie smiling in a sunny courtyard"
+          />
+          <figcaption class="polaroid-caption">chef stephanie</figcaption>
+        </figure>
+
+        <div class="about-words">
+          <p class="about-eyebrow" data-enter="text">
+            Meet the chef <span aria-hidden="true">//</span> About me
+          </p>
+          <!-- tabindex="-1": focus lands here when the page opens (about-panel.js) -->
+          <h1 class="about-title" id="about-title" tabindex="-1" data-enter="text">
+            I take ideas from 0&nbsp;to&nbsp;1.
+          </h1>
+          <p class="about-lede" data-enter="text">
+            Hi, I'm Stephanie, a recent Duke grad in Statistics and Computer Science.
+          </p>
+          <p class="about-more" data-enter="text">
+            I'm currently a software engineer at Amazon, building customer-service
+            chatbots. Outside of work, you can find me [X, Y and Z].
+          </p>
+        </div>
+      </div>
+
+      <!-- Row 2: three cards -->
+      <div class="about-cards">
+        <section class="about-card" aria-labelledby="about-bring" data-enter="card">
+          <h2 id="about-bring">What I bring to the table</h2>
+          <ol class="about-list">
+            <li>
+              <strong>Data-first decisions.</strong> My stats background means I define
+              the metric before the solution, and let results settle the debate.
+            </li>
+            <li>
+              <strong>Technical fluency.</strong> I ship production code, so I can scope
+              tradeoffs with engineers and move quickly.
+            </li>
+            <li>
+              <strong>Customer-obsessed, results-driven.</strong> I start from the
+              customer's problem and measure success in outcomes, not output.
+            </li>
+          </ol>
+        </section>
+
+        <section class="about-card about-card-venn" aria-labelledby="about-best" data-enter="card">
+          <h2 id="about-best">Where I work best</h2>
+          <svg
+            class="venn"
+            viewBox="0 0 280 212"
+            role="img"
+            aria-label="Venn diagram: three overlapping circles labeled product, data, and tech, with “me” where all three overlap."
+          >
+            <circle class="venn-product" cx="106" cy="80" r="68"></circle>
+            <circle class="venn-data" cx="174" cy="80" r="68"></circle>
+            <circle class="venn-tech" cx="140" cy="138" r="68"></circle>
+            <text class="venn-label" x="72" y="66">product</text>
+            <text class="venn-label" x="208" y="66">data</text>
+            <text class="venn-label" x="140" y="180">tech</text>
+            <text class="venn-me" x="140" y="110">me</text>
+          </svg>
+        </section>
+
+        <!-- The one cream card, so it stands out on the green -->
+        <section class="about-card about-card-cream" aria-labelledby="about-kitchens" data-enter="card">
+          <h2 id="about-kitchens">The kitchens I thrive in</h2>
+          <p>
+            Customer-facing teams where work ships fast, feedback is direct, and
+            success is measured in real results. I do my best work close to users,
+            owning a problem from first question to final number.
+          </p>
+          <!-- Closes this page, then the fortune cookie (contact) comes out -->
+          <button type="button" class="about-say-hi" id="about-say-hi">
+            sound like your team? say hi <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* Colors: the page itself is green (the zoom's `theme` in about-spoon.js),
+     with cream words and the title in the menu's yellow. */
+  #about {
+    --panel-text: var(--cream);
+    --panel-accent: var(--yellow);
+    --panel-ui: var(--cream);
+    --ab-soft: color-mix(in srgb, var(--cream) 82%, var(--green)); /* quieter words */
+    --ab-line: color-mix(in srgb, var(--cream) 35%, transparent); /* card outlines */
+    --ab-mint: #cfe6d4; /* the floor tiles' mint */
+    font-family: var(--font-body);
+  }
+
+  .about-inner {
+    box-sizing: border-box;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 40px 36px;
+  }
+
+  /* ── Top bar: "← back to the table" and ✕ ── */
+  .about-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .about-back,
+  .about-x {
+    border: 1.5px solid var(--ab-line);
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .about-back {
+    height: 44px;
+    padding: 0 20px 0 16px;
+    border-radius: 999px;
+    font: 700 15px/1 var(--font-body);
+  }
+  .about-back span {
+    display: inline-block;
+    margin-right: 4px;
+    transition: transform 0.15s;
+  }
+  .about-back:hover span {
+    transform: translateX(-3px);
+  }
+  .about-x {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .about-x svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+  .about-back:hover,
+  .about-x:hover {
+    border-color: var(--cream);
+    background: color-mix(in srgb, var(--cream) 12%, transparent);
+  }
+  #about :focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+  }
+  /* The heading only gets focus so screen readers start there; no ring. */
+  #about .about-title:focus {
+    outline: none;
+  }
+
+  /* ── The page: two rows, centered in the space left ── */
+  .about-page {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    padding-top: 8px;
+  }
+
+  /* ── Row 1 ── */
+  .about-intro {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    align-items: center;
+    gap: 64px;
+  }
+
+  /* The polaroid */
+  .polaroid {
+    --photo-w: 288px;
+    --photo-h: 300px;
+    justify-self: center;
+    position: relative;
+    margin: 0;
+    padding: 16px 16px 58px;
+    background: #fff;
+    rotate: -4deg; /* (GSAP's drop-in adds its own rotation on top of this) */
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 12px 30px -6px rgb(0 0 0 / 0.35);
+  }
+  .polaroid-img {
+    display: block;
+    width: var(--photo-w);
+    height: var(--photo-h);
+    object-fit: cover;
+    background: #e9e1d3; /* while it loads */
+  }
+  /* Washi tape across the top edge */
+  .polaroid-tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 110px;
+    height: 30px;
+    margin-left: -55px;
+    background: rgb(214 190 150 / 0.7);
+    rotate: -3deg;
+    z-index: 1;
+    /* torn-ish ends */
+    clip-path: polygon(3% 0, 97% 4%, 100% 30%, 98% 62%, 100% 100%, 2% 96%, 0 66%, 3% 34%);
+  }
+  .polaroid-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    text-align: center;
+    font: 400 28px/1 var(--font-script);
+    color: var(--ink);
+  }
+
+  /* The words */
+  .about-words {
+    max-width: 720px;
+  }
+  .about-eyebrow {
+    margin: 0 0 16px;
+    font: 800 13px/1 var(--font-body);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .about-title {
+    margin: 0 0 22px;
+    font: 600 68px/1.04 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--yellow);
+  }
+  .about-lede,
+  .about-more {
+    text-wrap: pretty; /* no one-word last lines */
+  }
+  .about-lede {
+    margin: 0 0 14px;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--cream);
+  }
+  .about-more {
+    margin: 0;
+    max-width: 600px;
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ab-soft);
+  }
+
+  /* ── Row 2: three cards, equal height ── */
+  .about-cards {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr 1fr;
+    gap: 20px;
+  }
+  .about-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 26px;
+    border: 1.5px solid var(--ab-line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--cream) 5%, transparent);
+  }
+  .about-card h2 {
+    margin: 0 0 16px;
+    font: 600 21px/1.2 var(--font-display);
+    color: var(--cream); /* (yellow on green is 4.4:1: only for the big title) */
+  }
+
+  /* 1. Numbered list, numbers in small yellow circles */
+  .about-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: bring;
+    display: grid;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .about-list li {
+    position: relative;
+    padding-left: 36px;
+    counter-increment: bring;
+  }
+  .about-list li::before {
+    content: counter(bring);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+    font: 800 12px/1 var(--font-body);
+  }
+  .about-list strong {
+    font-weight: 800;
+  }
+
+  /* 2. The Venn diagram: cream, yellow, and mint circles */
+  .venn {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    margin: auto;
+  }
+  .venn circle {
+    stroke-width: 1.5;
+    fill-opacity: 0.1;
+  }
+  .venn-product {
+    fill: var(--cream);
+    stroke: var(--cream);
+  }
+  .venn-data {
+    fill: var(--yellow);
+    stroke: var(--yellow);
+  }
+  .venn-tech {
+    fill: var(--ab-mint);
+    stroke: var(--ab-mint);
+  }
+  .venn-label {
+    font: 800 14px var(--font-body);
+    letter-spacing: 0.02em;
+    text-anchor: middle;
+    fill: var(--cream);
+  }
+  .venn-me {
+    font: 400 30px var(--font-script);
+    fill: var(--cream);
+    text-anchor: middle;
+  }
+
+  /* 3. The cream card */
+  .about-card-cream {
+    border-color: var(--cream);
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .about-card-cream h2 {
+    color: var(--green);
+  }
+  .about-card-cream p {
+    margin: 0 0 16px;
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  .about-say-hi {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font: 400 26px/1.1 var(--font-script);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 5px;
+    cursor: pointer;
+  }
+  .about-say-hi span {
+    display: inline-block;
+    transition: transform 0.15s;
+  }
+  .about-say-hi:hover span {
+    transform: translateX(4px);
+  }
+  #about .about-say-hi:focus-visible {
+    outline-color: var(--green);
+  }
+
+  /* ── Smaller windows ── */
+  @media (max-width: 1180px) {
+    .about-intro {
+      gap: 40px;
+    }
+    .about-title {
+      font-size: 56px;
+    }
+    .about-lede {
+      font-size: 21px;
+    }
+    .about-more {
+      font-size: 17px;
+    }
+  }
+  /* Short but wide windows (a laptop at 1280×720): a smaller polaroid and
+     tighter gaps, so there's little or no scrolling. */
+  @media (max-height: 820px) and (min-width: 901px) {
+    .about-inner {
+      padding-top: 16px;
+      padding-bottom: 24px;
+    }
+    .about-page {
+      gap: 24px;
+      padding-top: 0;
+    }
+    .polaroid {
+      --photo-w: 230px;
+      --photo-h: 240px;
+      padding-bottom: 50px;
+    }
+    .about-intro {
+      grid-template-columns: 290px 1fr;
+    }
+    .about-title {
+      font-size: 54px;
+      margin-bottom: 16px;
+    }
+    .about-card {
+      padding: 20px 24px;
+    }
+  }
+  /* Narrow: everything stacks, and the page scrolls. */
+  @media (max-width: 900px) {
+    .about-inner {
+      padding: 16px 16px 32px;
+    }
+    .about-page {
+      padding-top: 24px;
+    }
+    .about-intro,
+    .about-cards {
+      grid-template-columns: 1fr;
+    }
+    .about-title {
+      font-size: 44px;
+    }
+  }
+  @media (max-width: 380px) {
+    .polaroid {
+      scale: 0.85;
+    }
+  }
+</style>

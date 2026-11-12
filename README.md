@@ -23,17 +23,20 @@ art/
   tea-egg-svg/       plate, peeled egg, 3 shell pieces → the easter egg
   mochi-svg/         tray + 3 mochi                    → chopsticks grab mode (just for fun)
   chopsticks-svg/    chopsticks + cat rest             → the chopsticks for the mochi
-  bag-svg/           contact card, bag, knot           → Contact ("done eating? 飽啦")
+  fortune-cookie-svg/ two halves, slip, crumbs         → Contact ("done eating? 飽啦")
+  bag-svg/           thank-you bag + card (not used now; replaced by the fortune cookie)
 src/
   pages/index.astro  the page: table, dishes, panels
-  components/Panel.astro   a full-screen panel (About, Projects)
+  components/Panel.astro   a full-screen panel (Projects, Resume)
+  components/AboutPanel.astro  the About me page ("meet the chef")
   components/Menu.astro    the "how to eat here" menu screen
   scripts/
     menu.js          menu slides away to the table, and back up
     boil.js          the table's hand-drawn jitter
     focus-trap.js    keeps Tab inside an open menu or panel
     zoom-panel.js    shared: zoom in → show panel → reverse on close
-    about-spoon.js   the spoon's zoom
+    about-spoon.js   the spoon's zoom, and About's "say hi"
+    about-panel.js   About me's entrance (polaroid, words, cards)
     sip-drink.js     shared: lift a drink and sip until it fills the screen
     projects-cup.js  the milk tea's settings for that
     recipes.js       the project cards inside Projects
@@ -41,14 +44,15 @@ src/
     bun.js           the pineapple bun's bite
     egg.js           peeling the tea egg
     mochi.js         chopsticks grab mode for the mochi
-    contact.js       done eating → pack up into the thank-you bag, pull out the contact card
+    contact.js       done eating → a fortune cookie on the table; crack it for the fortune pop-up (contact)
     shortcuts.js     about · projects · resume · contact, above the table
-    info.js          the "i" in the top right → Info
+    info.js          the "i" in the table's corner → the postcard
   data/projects.js   the projects: names, blurbs, tags, and their pages
-  data/contact.js    your email, LinkedIn, and resume link (on the contact card)
+  data/contact.js    your email, LinkedIn, and resume link (on the fortune)
     spoon-move.js, spoon-controls.js   spoon between table and soup
     *-geometry.js    measurements taken from the art
 public/fonts/        put Tempting.woff2 here
+public/img/stephanie.jpg   the About me photo (cropped from about-me.JPG)
 ```
 
 All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
@@ -68,7 +72,13 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - In the soup: click once to open About me; double-click to put the spoon back on the table (it scoops, lifts, and sets down)
 - Opening About me: the spoon lifts toward you and stands up, then the camera dives into the broth until it fills the screen and the panel fades in
 - Once the broth fills the screen it turns green, and the panel fades in
-- About me panel: "ABOUT" label (Inter), "meet the chef" title (Tempting), placeholder text
+- About me panel ("meet the chef"): quieter and more professional than the rest of the site. Green page, cream words, yellow headings. Fraunces headings, Nunito body text, and the handwritten font only for small accents.
+  - Row 1: a polaroid of me (white frame, washi tape, "chef stephanie" caption, tilted −4°); next to it "MEET THE CHEF // ABOUT ME", "I take ideas from 0 to 1.", and two short paragraphs
+  - Row 2: three equal-height cards: "What I bring to the table" (numbered list), "Where I work best" (product / data / tech Venn diagram, "me" in the middle), and a cream "The kitchens I thrive in" card
+  - "sound like your team? say hi →" closes About and brings out the fortune cookie (contact), cracked open
+  - "← back to the table", ✕, and Esc all close it; focus starts on the heading and goes back to the spoon
+  - Entrance: the polaroid drops in, the words fade up, the cards rise (under 0.8s). With "reduce motion": just a fade
+  - Fits on one screen at 1440×900 (and 1280×720); stacks and scrolls on narrow windows
 
 **Milk tea → Projects**
 - Cup art stacked in layers (saucer, cup back, tea, swirl, front rim). The teaspoon (`spoon.svg`) is drawn but not used for now.
@@ -119,19 +129,22 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - The chopsticks rest across the cat in the bottom right, as drawn. Held, their tips (bottom-left of the drawing) sit on the pointer and the sticks trail up and to the right; the pinch tilts around the tips. They're always drawn above the mochi. If the tips ever move in the art, change `tip` in `mochi-geometry.js`
 
 **Shortcuts and info (top of the table, still: no squiggle)**
-- "about · projects · resume · contact" on the tiles above the table, lined up with its top right corner, for anyone short on time. Each opens its page the same way its dish does: about dips the spoon into the soup (if it's on the table) and zooms; projects sips the milk tea; resume pops the clipboard; contact packs the table up and pulls the card out by itself. From the packed-up table, about / projects / resume unpack it first. Anything in the chopsticks is put down first. They're the first thing Tab reaches, and closing a page puts focus back on the shortcut
-- A round green "i" inside the table's top right corner (like "done eating?"). Both follow the table's corner however wide the window is: it presses in and grows over the screen into the Info panel ("about this place": what the site is, the shortcuts, how to eat here, what it's made with). The text is a first draft; edit it in `index.astro` (`<Panel id="info">`)
+- "about · projects · resume · contact" on the tiles above the table, lined up with its top right corner, for anyone short on time. Each opens its page the same way its dish does: about dips the spoon into the soup (if it's on the table) and zooms; projects sips the milk tea; resume pops the clipboard; contact brings the fortune cookie and cracks it open by itself. Anything in the chopsticks is put down first. They're the first thing Tab reaches, and closing a page puts focus back on the shortcut
+- A round green "i" inside the table's top right corner (like "done eating?"). Both follow the table's corner however wide the window is. Click it: the screen dims and a postcard (about 6×4) pops up in the middle, landing slightly tilted. The message side scrolls; the other side has a stamp, a postmark, and "to:" lines. Esc, the ✕, or clicking outside closes it, and focus goes back to the "i". With "reduce motion" it just fades. The text is placeholder: edit it in `index.astro` (`<dialog id="info">`)
 
-**Done eating? 飽啦 (Contact)**
+**Done eating? 飽啦 (Contact): the fortune cookie**
 - A green "done eating? 飽啦" button at the bottom of the table, centered under the wonton bowl, styled like the menu's "order up!" button. It holds still (no squiggle)
-- Click it: the dishes fade and slide off the table one after another (away from the middle), and a thank-you bag drops in (lined up with the bowl and the buttons; `size` and `offset` in `bag-geometry.js`), lands with a squish, and its knot pops on. A contact card is tucked behind it. "done eating?" fades away as the dishes go, and a red "come again?" button pops in once the bag's down (also still). If a button had keyboard focus, focus moves to the one that's showing
-- Hover (or Tab to) the card: it lifts and tilts a little, "pull me"
-- Click the card (or Enter): it slides out to the right of the bag, comes up on top, straightens, and grows. Its drawn lines fade and the real text fades in: "say hi!", your email (mailto), LinkedIn, and the resume PDF. Focus moves to "say hi!"; screen readers hear "contact info shown"
-- Click the card again, click the bag, or press Esc: the card tucks back in, and focus goes back to the card
-- "come again?": the card goes back in (if it's out), the button fades, the bag lifts away, every dish slides back exactly where it was, and "done eating?" comes back
-- If you're holding the chopsticks or a mochi, they're put down first. While packed up, the dishes can't be clicked or tabbed to
-- With "reduce motion": crossfades only, and the card opens in place
-- The email and LinkedIn are placeholders: put yours in `src/data/contact.js`. The card text uses the handwritten font (Tempting, once its file is added)
+- Click it: the button fades away and a fortune cookie is dropped onto the table, left of the pineapple bun (above the tea egg). Seen from above, so it appears up high (big), then falls (shrinking) and lands with a squish, tilted 30° counterclockwise. Everything else stays where it is. Its ink lines are drawn a little thicker so they match the other dishes at its size. (Where, how big, the tilt, the drop, and the line thickness: `place`, `size`, `tilt`, `drop`, and `line` in `cookie-geometry.js`.) If the button had keyboard focus, focus moves to the cookie
+- Hover (or Tab to) the cookie: it lifts a little, with a shadow
+- Click it (or Enter):
+  1. squeeze: it squashes to 0.94 / 1.04
+  2. crack: the halves pull apart and tilt (just far enough to stay clear of the bun plate, the egg, and the table's edge), crumbs burst up out of the crack and fall away, and the slip (tucked in the fold) shows between the halves
+  3. a beat, then the slip zooms out of the cookie into a pop-up in the middle of the screen, with the table dimmed behind it: the fortune ("you will meet someone who wants to say hi.", a placeholder), the links (email, LinkedIn, resume), and "come again?". It's a white paper with a thin outline and only a gentle squiggle. Focus moves to the fortune; screen readers hear "fortune and contact info shown"
+- Esc, the ✕, or a click outside: the fortune shrinks back into the cookie and the halves snap shut (no crumbs). The cookie stays on the table, so you can crack it again; focus goes back to it
+- "come again?": the same, then the cookie is picked back up off the table and "done eating?" comes back
+- The "contact" shortcut at the top brings the cookie (if it isn't there yet) and cracks it open by itself
+- With "reduce motion": no drop, squish, or zoom; things fade, and no crumbs
+- The slip is drawn off to the left; it's moved into the fold by `slip.shift` in `cookie-geometry.js`. The email and LinkedIn are placeholders: put yours in `src/data/contact.js`. The fortune uses the handwritten font (Tempting, once its file is added)
 
 **Page colors**
 - Every page is red or green, like the menu (About: green, Projects: red), set with `theme` in each dish's script. Resume is the exception: a cream page, like the bill it came from, with red accents.
@@ -170,7 +183,8 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 
 **Later**
 - [ ] Add the Tempting font file to `public/fonts/` (check that its license covers websites)
-- [ ] Replace the placeholder text in About me, Projects (and the five placeholder projects), and Resume
-- [ ] Add the resume PDF at `public/resume.pdf` (the "take your receipt" link and the contact card point there)
+- [ ] Fill in "[X, Y and Z]" in About me
+- [ ] Replace the placeholder text in Projects (and the five placeholder projects), and Resume
+- [ ] Add the resume PDF at `public/resume.pdf` (the "take your receipt" link and the fortune point there)
 - [ ] Put your real email and LinkedIn in `src/data/contact.js` (placeholders now)
 - [ ] Make it work on phones. On a narrow screen the whole table shrinks to about a quarter of its size, so the spoon and cup are tiny tap targets.

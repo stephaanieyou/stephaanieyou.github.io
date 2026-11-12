@@ -8,9 +8,10 @@ import { CLIPBOARD } from '../scripts/clipboard-geometry.js';
 import { BUN } from '../scripts/bun-geometry.js';
 import { EGG } from '../scripts/egg-geometry.js';
 import { MOCHI } from '../scripts/mochi-geometry.js';
-import { BAG, shown } from '../scripts/bag-geometry.js';
+import { COOKIE, shown, shifted } from '../scripts/cookie-geometry.js';
 import { contact } from '../data/contact.js';
 import Panel from '../components/Panel.astro';
+import AboutPanel from '../components/AboutPanel.astro';
 import Menu from '../components/Menu.astro';
 import { projects } from '../data/projects.js';
 
@@ -98,13 +99,20 @@ const chopstickSvg = (name: string) =>
   chopstickArt[`../../art/chopsticks-svg/${name}.svg`]
     .replace(/<\?xml[^>]*>/, '')
     .replace('<svg ', '<svg aria-hidden="true" ');
-// ── The thank-you bag (contact) ──
-const bagArt = import.meta.glob('../../art/bag-svg/*.svg', {
+
+// ── The fortune cookie (contact) ──
+const cookieArt = import.meta.glob('../../art/fortune-cookie-svg/*.svg', {
   query: '?raw',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
-const bagSvg = (name: string, box: Box) => crop(bagArt[`../../art/bag-svg/${name}.svg`], box);
+// The ink lines get an outline of the same ink, so they're as thick as the
+// other dishes' at the cookie's small size (COOKIE.line, in the art's units).
+const cookieSvg = (name: string, box: Box) =>
+  crop(cookieArt[`../../art/fortune-cookie-svg/${name}.svg`], box).replaceAll(
+    'fill="#111111"',
+    `fill="#111111" stroke="#111111" stroke-width="${COOKIE.line}" stroke-linejoin="round"`,
+  );
 
 const chopsticksHtml = chopstickSvg('chopsticks').replace(/<path /g, '<path stroke="transparent" stroke-width="40" ');
 
@@ -169,8 +177,6 @@ const eggHtml =
   ['egg-peeled', 'shell-1', 'shell-2', 'shell-3'].map(eggLayer).join('') +
   '</span></span>';
 
-// The card's drawn lines go away when the real text shows up (contact.js).
-const cardHtml = bagSvg('contact-card', BAG.card.box).replace(/<path ([^>]*fill="#4A8068")/g, '<path class="card-line" $1');
 
 // The clipboard: the same idea, all three layers in one group (hovering
 // lifts the whole thing).
@@ -198,6 +204,11 @@ const clipboardHtml =
       <filter id="boil">
         <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <!-- A gentler one, for things you read (the fortune). -->
+      <filter id="boil-soft">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
 
@@ -231,14 +242,13 @@ const clipboardHtml =
 
       <div id="scene" data-spoon="table">
         {soupLayers.map((name) => (
-          <img class="layer" src={soupUrl(name)} alt="" draggable="false" data-dish="soup" data-mid="728,472" />
+          <img class="layer" src={soupUrl(name)} alt="" draggable="false" />
         ))}
 
         <!-- A pineapple bun on a plate: click to take a bite. -->
         <button
           class="scene-button"
           id="bun"
-          data-dish="bun"
           type="button"
           aria-label="Pineapple bun — take a bite"
           style={at({ ...BUN.box, x: BUN.box.x + BUN.nudge.x, y: BUN.box.y + BUN.nudge.y })}
@@ -249,7 +259,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="egg"
-          data-dish="egg"
           type="button"
           aria-label="Tea egg — peel it"
           style={at({ ...EGG.box, x: EGG.box.x + EGG.nudge.x, y: EGG.box.y + EGG.nudge.y })}
@@ -258,12 +267,11 @@ const clipboardHtml =
 
         <!-- Mochi on a tray: grab them with the chopsticks (mochi.js). The
              tray doesn't move; each mochi is its own button. -->
-        <span class="table-art" data-dish="mochi" style={at(MOCHI.plate)} set:html={crop(mochiSvg('mochi-plate'), MOCHI.plate)} />
+        <span class="table-art" style={at(MOCHI.plate)} set:html={crop(mochiSvg('mochi-plate'), MOCHI.plate)} />
         {MOCHI.pieces.map((piece) => (
           <button
             class="scene-button mochi"
             id={piece.name}
-            data-dish="mochi"
             type="button"
             aria-label={piece.label}
             aria-describedby="mochi-hint"
@@ -275,7 +283,7 @@ const clipboardHtml =
 
         <!-- The cat chopstick rest. Click it to put the chopsticks back.
              (Not a button: the chopsticks button does the same for keyboards.) -->
-        <div class="chopstick-rest" id="chopstick-rest" data-dish="chopsticks" data-mid="1045,633" set:html={chopstickSvg('chopstick-rest')} />
+        <div class="chopstick-rest" id="chopstick-rest" set:html={chopstickSvg('chopstick-rest')} />
 
         <!-- The chopsticks, resting across the cat: click to pick them up
              (they follow the pointer by their tips), click the cat to put
@@ -283,8 +291,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="chopsticks"
-          data-dish="chopsticks"
-          data-mid="1045,633"
           type="button"
           aria-label="Chopsticks"
           aria-pressed="false"
@@ -296,7 +302,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="clipboard"
-          data-dish="clipboard"
           type="button"
           aria-label="Resume"
           style={at({ ...CLIPBOARD.box, x: CLIPBOARD.box.x + CLIPBOARD.nudge.x, y: CLIPBOARD.box.y + CLIPBOARD.nudge.y })}
@@ -309,7 +314,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="spoon-bowl"
-          data-dish="spoon"
           type="button"
           aria-label="About me"
           style={place(SPOON.bowl) + 'visibility: hidden; opacity: 0;'}
@@ -318,7 +322,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="spoon-table"
-          data-dish="spoon"
           type="button"
           aria-label="Put the spoon in the soup"
           style={place(SPOON.table)}
@@ -329,7 +332,6 @@ const clipboardHtml =
         <button
           class="scene-button"
           id="menu-open"
-          data-dish="menu"
           type="button"
           aria-label="Menu"
           style={at(MENU_SPOT)}
@@ -337,41 +339,28 @@ const clipboardHtml =
         />
 
         <!-- The milk tea: one button holding all six cup layers. -->
-        <button class="scene-button" id="cup" data-dish="cup" type="button" aria-label="Projects" style={at(CUP.box)} set:html={cupHtml} />
+        <button class="scene-button" id="cup" type="button" aria-label="Projects" style={at(CUP.box)} set:html={cupHtml} />
 
-        <!-- Done eating: the dishes go and a thank-you bag drops in, with a
-             contact card tucked behind it (contact.js). Hidden until then.
-             Back to front: card, bag, knot, then the card's text. -->
-        <div class="bag" id="bag" inert>
+        <!-- Done eating: a little fortune cookie comes out of the button and
+             lands left of the pineapple bun (contact.js). Hidden until then.
+             Click it to crack it open: the slip inside has your fortune and
+             how to reach you (the pop-up, #fortune). -->
+        <div class="cookie" id="cookie" inert>
+          <!-- Back to front: the slip (tucked in the fold), the two wings. -->
           <button
-            class="scene-button contact-card"
-            id="contact-card"
+            class="scene-button cookie-crack"
+            id="cookie-crack"
             type="button"
-            aria-label="Contact card — pull me"
+            aria-label="Fortune cookie — crack it open"
             aria-expanded="false"
-            aria-controls="contact-info"
-            style={at(shown(BAG.card.box))}
+            aria-controls="fortune"
+            style="left: 0; top: 0; width: 1440px; height: 900px;"
           >
-            <span class="card-art" set:html={cardHtml} />
+            <span class="cookie-layer cookie-slip" style={at(shifted(COOKIE.slip.box, COOKIE.slip.shift))} set:html={cookieSvg('fortune-slip', COOKIE.slip.box)} />
+            <span class="cookie-layer cookie-wing cookie-left" style={at(shown(COOKIE.left.box))} set:html={cookieSvg('cookie-left', COOKIE.left.box)} />
+            <span class="cookie-layer cookie-wing cookie-right" style={at(shown(COOKIE.right.box))} set:html={cookieSvg('cookie-right', COOKIE.right.box)} />
           </button>
-          <span class="bag-body" style={at(shown(BAG.body.box))} set:html={bagSvg('bag-body', BAG.body.box)} />
-          <span class="bag-knot" style={at(shown(BAG.knot.box))} set:html={bagSvg('bag-knot', BAG.knot.box)} />
-          <!-- Real text over the pulled-out card (sized to its face). -->
-          <div
-            class="contact-info"
-            id="contact-info"
-            role="region"
-            aria-labelledby="contact-title"
-            inert
-            style={`left: ${BAG.card.open.mid.x - (BAG.card.face.w * BAG.card.open.scale) / 2}px; top: ${BAG.card.open.mid.y - (BAG.card.face.h * BAG.card.open.scale) / 2}px; width: ${BAG.card.face.w * BAG.card.open.scale}px; height: ${BAG.card.face.h * BAG.card.open.scale}px;`}
-          >
-            <h2 class="contact-title" id="contact-title" tabindex="-1">say hi!</h2>
-            <ul class="contact-links">
-              <li><a href={`mailto:${contact.email}`}><span class="contact-icon" aria-hidden="true">✉</span> {contact.email}</a></li>
-              <li><a href={contact.linkedin} target="_blank" rel="noopener"><span class="contact-icon contact-in" aria-hidden="true">in</span> linkedin</a></li>
-              <li><a href={contact.resume} download><span class="contact-icon" aria-hidden="true">⤓</span> resume (pdf)</a></li>
-            </ul>
-          </div>
+          <span class="cookie-layer cookie-crumbs" aria-hidden="true" style={at(shifted(COOKIE.crumbs.box, COOKIE.crumbs.shift))} set:html={cookieSvg('crumbs', COOKIE.crumbs.box)} />
         </div>
       </div>
       </div>
@@ -383,10 +372,6 @@ const clipboardHtml =
         <button class="pack pack-done" id="pack" type="button">
           done eating? <span class="zh" lang="zh-Hant">飽啦</span>
         </button>
-        <!-- Shows up once the bag has dropped (contact.js). -->
-        <button class="pack pack-ready" id="unpack" type="button">
-          come again?
-        </button>
       </div>
     </main>
 
@@ -395,24 +380,7 @@ const clipboardHtml =
     <p class="sr-only" id="mochi-hint">Press Enter to pick it up, the arrow keys to move it, and Enter to put it down.</p>
     <p class="sr-only" id="table-announcer" aria-live="polite"></p>
 
-    <Panel id="about" label="About me" eyebrow="About" title="meet the chef">
-      <p>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
-        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
-        veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
-        commodo consequat.
-      </p>
-      <p>
-        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
-        dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-      </p>
-      <p>
-        Curabitur pretium tincidunt lacus. Nulla gravida orci a odio, et tempus
-        feugiat. Nullam varius, turpis et commodo pharetra, est eros bibendum
-        elit, nec luctus magna felis sollicitudin mauris.
-      </p>
-    </Panel>
+    <AboutPanel />
 
     <Panel id="projects" label="Projects" eyebrow="Projects" title="secret recipes">
       <!-- A grid of recipe cards (3 across). Clicking one hides the grid and
@@ -494,32 +462,71 @@ const clipboardHtml =
       </div>
     </Panel>
 
-    <Panel id="info" label="Info" eyebrow="Info" title="about this place">
-      <p>
-        A little Hong Kong café table, where each dish opens a part of my
-        portfolio. Everything here is drawn by hand and built from scratch.
-      </p>
-      <h3>in a hurry?</h3>
-      <p>
-        The links at the top go straight to each page: about, projects,
-        resume, and contact.
-      </p>
-      <h3>how to eat here</h3>
-      <ul>
-        <li>the spoon in the wonton noodles: about me</li>
-        <li>the milk tea: projects</li>
-        <li>the check (clipboard): resume</li>
-        <li>done eating? 飽啦: contact</li>
-        <li>the little menu shows the menu again; everything else is just for fun</li>
-        <li>keyboard: Tab to move, Enter to open, Esc to close</li>
-      </ul>
-      <h3>made with</h3>
-      <p>
-        Astro and GSAP, hand-drawn SVGs, and the fonts Inter, Noto Sans TC, and
-        Tempting. If your device is set to reduce motion, the site keeps
-        things still.
-      </p>
-    </Panel>
+    <!-- The fortune (contact.js): when the cookie cracks, the slip zooms out
+         of it into this pop-up in the middle of the screen. Esc, the ✕, or a
+         click outside puts it back in the cookie; "come again?" also takes
+         the cookie away. -->
+    <dialog id="fortune" class="fortune-dialog" aria-labelledby="fortune-title" tabindex="-1">
+      <div class="fortune-scrim" aria-hidden="true"></div>
+      <div class="fortune">
+        <button class="fortune-close" type="button" aria-label="Close the fortune">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+        </button>
+        <h2 class="fortune-text" id="fortune-title" tabindex="-1">you will meet someone who wants to say hi.</h2>
+        <ul class="contact-links">
+          <li><a href={`mailto:${contact.email}`}><span class="contact-icon" aria-hidden="true">✉</span> email</a></li>
+          <li><a href={contact.linkedin} target="_blank" rel="noopener"><span class="contact-icon contact-in" aria-hidden="true">in</span> linkedin</a></li>
+          <li><a href={contact.resume} download><span class="contact-icon" aria-hidden="true">⤓</span> resume</a></li>
+        </ul>
+        <button class="fortune-again" id="fortune-again" type="button">come again?</button>
+      </div>
+    </dialog>
+
+    <!-- The "i" → a postcard (info.js): pops up in the middle of the screen;
+         the message scrolls. Esc, the ✕, or clicking outside closes it. -->
+    <dialog id="info" class="postcard-dialog" aria-labelledby="postcard-title" tabindex="-1">
+      <div class="postcard-scrim" aria-hidden="true"></div>
+      <article class="postcard">
+        <button class="postcard-close" type="button" aria-label="Close the postcard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+        </button>
+        <!-- The message side (scrolls). -->
+        <div class="postcard-message" tabindex="0" aria-labelledby="postcard-title">
+          <h2 class="postcard-title" id="postcard-title">greetings from <span class="postcard-brand">you, <span lang="zh-Hant">食飯!</span></span></h2>
+          <p>Dear visitor,</p>
+          <p>
+            Thanks for pulling up a chair. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
+            labore et dolore magna aliqua.
+          </p>
+          <p>
+            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+            nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+            reprehenderit in voluptate velit esse cillum dolore.
+          </p>
+          <p>
+            Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
+            officia deserunt mollit anim id est laborum. Curabitur pretium
+            tincidunt lacus, nulla gravida orci a odio.
+          </p>
+          <p>
+            Nullam varius, turpis et commodo pharetra, est eros bibendum elit,
+            nec luctus magna felis sollicitudin mauris.
+          </p>
+          <p class="postcard-signoff">see you soon,<br />the chef</p>
+        </div>
+        <!-- The address side: stamp, postmark, and who it's to. -->
+        <div class="postcard-address" aria-hidden="true">
+          <div class="postcard-stamp"><span lang="zh-Hant">飽</span><small>HK $2</small></div>
+          <div class="postcard-postmark">HONG KONG<br /><b>2026</b><br />· 食飯 ·</div>
+          <p class="postcard-lines">
+            <span>to: you</span>
+            <span>a little café table</span>
+            <span>somewhere on the internet</span>
+          </p>
+        </div>
+      </article>
+    </dialog>
 
     <script is:inline>
       // ── Scale the stage to fit the window ──
@@ -544,7 +551,7 @@ const clipboardHtml =
       import '../scripts/bun.js'; // the pineapple bun (just for fun)
       import '../scripts/egg.js'; // the tea egg (the easter egg)
       import '../scripts/mochi.js'; // chopsticks + mochi (just for fun)
-      import '../scripts/contact.js'; // done eating → the thank-you bag (contact)
+      import '../scripts/contact.js'; // done eating → the fortune cookie (contact)
       import '../scripts/shortcuts.js'; // about · projects · resume · contact at the top
       import '../scripts/info.js'; // the "i" → Info
       import '../scripts/menu.js'; // the menu screen
@@ -580,6 +587,9 @@ const clipboardHtml =
     /* Fonts in one place, so swapping one later is a one-line change. */
     --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
     --font-script: 'Tempting', 'Snell Roundhand', 'Brush Script MT', cursive;
+    /* About me's headings and body text (loaded in AboutPanel.astro) */
+    --font-display: 'Fraunces Variable', Georgia, serif;
+    --font-body: 'Nunito Variable', system-ui, -apple-system, sans-serif;
   }
 
   /* Tempting is a paid font, so it isn't bundled. Put the file at
@@ -948,8 +958,7 @@ const clipboardHtml =
 
   /* The "i": a round button like "done eating?", inside the table's top
      right corner. */
-  .info-open,
-  .info-flyer {
+  .info-open {
     box-sizing: border-box;
     display: grid;
     place-items: center;
@@ -986,100 +995,384 @@ const clipboardHtml =
     outline-offset: 4px;
   }
 
-  /* Info panel: small headings between the paragraphs. */
-  #info h3 {
-    margin: 2rem 0 0.5rem;
-    font: 700 13px/1.2 var(--font-sans);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--yellow);
-  }
-  #info ul {
+
+  /* ── The postcard (the "i", info.js) ── */
+  /* The dialog covers the screen (transparent); the dim layer and the card
+     sit inside it, so both can be animated. */
+  .postcard-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
     margin: 0;
-    padding-left: 1.2em;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    place-items: center;
   }
-  #info li {
-    margin: 0.25em 0;
+  .postcard-dialog[open] {
+    display: grid;
+  }
+  .postcard-dialog::backdrop {
+    background: transparent;
+  }
+  .postcard-dialog:focus {
+    outline: none;
+  }
+  .postcard-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(42 36 24 / 0.35);
+  }
+  /* About the size of a real 6×4 postcard. */
+  .postcard {
+    position: relative;
+    width: min(620px, 100%);
+    height: min(413px, calc(100vh - 32px));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    padding: 26px 0 22px;
+    background: var(--cream);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 8px 10px 0 rgb(42 36 24 / 0.35);
+    font: 15px/1.6 var(--font-sans);
+  }
+  /* The message side: scrolls, with a dashed line down the middle. */
+  .postcard-message {
+    overflow-y: auto;
+    padding: 0 26px 0 28px;
+    border-right: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
+  }
+  .postcard-message:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+  .postcard-message p {
+    margin: 0 0 0.9em;
+  }
+  .postcard-title {
+    margin: 0 0 0.6em;
+    font: 400 30px/1.15 var(--font-script);
+    color: var(--green);
+  }
+  .postcard-brand {
+    white-space: nowrap;
+  }
+  .postcard-brand [lang='zh-Hant'] {
+    font: 400 22px/1 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  }
+  .postcard-signoff {
+    font: 400 22px/1.3 var(--font-script);
+    color: var(--green);
   }
 
-  /* ── Done eating: the thank-you bag (contact.js) ── */
-  /* The dishes slide off by these (set by contact.js). */
-  [data-dish] {
-    translate: var(--away-x, 0px) var(--away-y, 0px);
+  /* The address side: a stamp, a postmark, and three ruled lines. */
+  .postcard-address {
+    position: relative;
+    padding: 0 26px;
   }
-  .bag {
+  .postcard-stamp {
+    position: absolute;
+    top: 0;
+    right: 24px;
+    width: 64px;
+    height: 78px;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    text-align: center;
+    background: var(--red);
+    color: var(--cream);
+    border: 3px dotted var(--cream);
+    outline: 2px solid var(--red); /* the perforated edge */
+    rotate: 4deg;
+  }
+  .postcard-stamp [lang='zh-Hant'] {
+    font: 400 30px/1 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    color: var(--yellow);
+  }
+  .postcard-stamp small {
+    font: 700 10px/1 var(--font-sans);
+    letter-spacing: 0.08em;
+  }
+  .postcard-postmark {
+    position: absolute;
+    top: 44px;
+    right: 82px; /* just catching the stamp's corner, like a real postmark */
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-content: center;
+    border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    border-radius: 50%;
+    font: 600 9px/1.25 var(--font-sans);
+    letter-spacing: 0.1em;
+    text-align: center;
+    color: color-mix(in srgb, var(--ink) 55%, transparent);
+    rotate: -14deg;
+  }
+  .postcard-postmark b {
+    font-size: 13px;
+  }
+  .postcard-lines {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 10px;
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font: 400 19px/1.3 var(--font-script);
+  }
+  .postcard-lines span {
+    border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
+    padding: 0 2px 2px;
+  }
+
+  /* The ✕, sitting on the card's top right corner. */
+  .postcard-close {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .postcard-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .postcard-close:hover {
+    background: #fff;
+  }
+  .postcard-close:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Narrow screens: the address side goes under the message, smaller. */
+  @media (max-width: 540px) {
+    .postcard {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+      height: min(480px, calc(100vh - 32px));
+    }
+    .postcard-message {
+      border-right: 0;
+      border-bottom: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+      padding-bottom: 12px;
+    }
+    .postcard-address {
+      height: 112px;
+    }
+    .postcard-postmark {
+      display: none;
+    }
+    .postcard-stamp {
+      top: 12px;
+      width: 52px;
+      height: 64px;
+    }
+    .postcard-lines {
+      right: 100px;
+      bottom: 4px;
+      gap: 2px;
+      font-size: 16px;
+    }
+  }
+
+  /* ── Done eating: the fortune cookie (contact.js) ── */
+  .cookie {
     position: absolute;
     inset: 0;
     z-index: 7;
     pointer-events: none;
-    visibility: hidden; /* until the table's packed up */
+    visibility: hidden; /* until "done eating?" */
     opacity: 0;
   }
-  .card-art,
-  .bag-body,
-  .bag-knot {
+  .cookie-layer {
     position: absolute;
     display: block;
   }
-  .card-art {
-    inset: 0;
-  }
-  .card-art svg,
-  .bag-body svg,
-  .bag-knot svg {
+  .cookie-layer svg {
     display: block;
     width: 100%;
     height: 100%;
   }
-  /* Stacked back to front. The card goes on top once it's pulled clear
-     of the bag (contact.js raises it). */
-  .contact-card {
+  /* Back to front: slip (in the fold), left wing, right wing. The slip comes
+     to the front when it rises out (contact.js). */
+  .cookie-slip {
     z-index: 1;
   }
-  .bag-body {
+  .cookie-left {
     z-index: 2;
   }
-  .bag-knot {
+  .cookie-right {
     z-index: 3;
   }
-  /* The bag catches clicks (so the card behind it can't be clicked through
-     it); with the card out, clicking it puts the card back. */
-  .bag-body svg *,
-  .bag-knot svg * {
-    pointer-events: visiblePainted;
-  }
-  .bag.card-open :is(.bag-body, .bag-knot) svg * {
-    cursor: pointer;
-  }
-  .contact-card:is(:hover, :focus-visible):not([aria-expanded='true']) svg {
-    filter: drop-shadow(1px 2px 2px rgb(60 40 20 / 0.3)) drop-shadow(4px 8px 6px rgb(60 40 20 / 0.3));
-  }
-
-  /* The card's real text: handwritten, green links. Only the links take
-     clicks; anywhere else on the card clicks the card (to put it back). */
-  .contact-info {
-    position: absolute;
+  .cookie-crumbs {
     z-index: 5;
-    box-sizing: border-box;
-    padding: 40px 34px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 22px;
-    color: var(--ink);
-    font-family: var(--font-script);
-    pointer-events: none;
-    visibility: hidden;
+    visibility: hidden; /* they pop out at the end */
     opacity: 0;
   }
-  .contact-title {
+  /* Hover (or Tab to) the closed cookie: it lifts a little, with a shadow. */
+  .cookie-wing svg {
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .cookie-crack:is(:hover, :focus-visible):not([aria-expanded='true']) .cookie-wing svg {
+    transform: translateY(-5px);
+    filter: drop-shadow(1px 2px 2px rgb(60 40 20 / 0.3)) drop-shadow(4px 10px 8px rgb(60 40 20 / 0.3));
+  }
+
+  /* ── The fortune pop-up (contact.js) ── */
+  /* Like the postcard: the dialog covers the screen (transparent), with a
+     dim layer and the paper inside it, so both can be animated. */
+  .fortune-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
     margin: 0;
-    font: 400 58px/1.1 var(--font-script);
+    padding: 16px;
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    place-items: center;
+  }
+  .fortune-dialog[open] {
+    display: grid;
+  }
+  .fortune-dialog::backdrop {
+    background: transparent;
+  }
+  .fortune-dialog:focus {
+    outline: none;
+  }
+  .fortune-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(42 36 24 / 0.35);
+  }
+  /* The slip, readable: white, with a thin, slightly uneven ink outline. */
+  .fortune {
+    position: relative;
+    width: min(520px, 100%);
+    box-sizing: border-box;
+    padding: 26px 30px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    background: #fff;
     color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 3px 7px 4px 6px / 6px 3px 7px 4px;
+    box-shadow: 6px 8px 0 rgb(42 36 24 / 0.3);
   }
-  .contact-title:focus {
-    outline: none; /* focus is moved here when the card opens */
+  @media (prefers-reduced-motion: no-preference) {
+    .fortune {
+      filter: url(#boil-soft); /* only a gentle squiggle, so it's easy to read */
+    }
   }
+  .fortune-text {
+    margin: 0 0 4px;
+    font: 400 26px/1.2 var(--font-script);
+    color: var(--red);
+  }
+  .fortune-text:focus {
+    outline: none; /* focus is moved here when it opens */
+  }
+  .fortune .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 16px;
+  }
+  .fortune .contact-links a {
+    gap: 6px;
+    font-size: 22px;
+  }
+  /* "come again?": a quiet line under the links (takes the cookie away). */
+  .fortune-again {
+    min-height: 40px;
+    margin-top: 4px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: 400 20px/1 var(--font-script);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .fortune-again:hover {
+    text-decoration-thickness: 3px;
+  }
+  .fortune-again:focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+  }
+  /* The ✕, on the slip's top right corner (like the postcard's). */
+  .fortune-close {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .fortune-close svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .fortune-close:hover {
+    background: #fff;
+  }
+  .fortune-close:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* The contact links (on the fortune). */
   .contact-links {
     margin: 0;
     padding: 0;
@@ -1098,7 +1391,6 @@ const clipboardHtml =
     text-decoration-thickness: 1.5px;
     text-underline-offset: 4px;
     overflow-wrap: anywhere;
-    pointer-events: auto;
   }
   .contact-links a:hover {
     text-decoration-thickness: 3px;
@@ -1134,7 +1426,6 @@ const clipboardHtml =
     left: 729.5px; /* the bowl's middle (art/wonton-soup/bowl.svg) */
     top: 772px;
     translate: -50% 0;
-    scale: var(--pop, 1); /* "come again?" pops in (contact.js) */
     z-index: 8;
     padding: 13px 26px;
     white-space: nowrap;
@@ -1150,10 +1441,6 @@ const clipboardHtml =
   .pack-done {
     top: 752px; /* a little higher than "come again?" (under the bag) */
     background: var(--green);
-  }
-  .pack-ready {
-    visibility: hidden; /* until the bag's down */
-    opacity: 0;
   }
   .pack .zh {
     font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
@@ -1190,8 +1477,7 @@ const clipboardHtml =
      red. Cream words (easy to read on both), with the big title in the
      menu's yellow. */
   #about,
-  #projects,
-  #info {
+  #projects {
     --panel-text: var(--cream);
     --panel-accent: var(--yellow);
     --panel-ui: var(--cream);

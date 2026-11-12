@@ -42,10 +42,15 @@ export function coverScale(rx, ry, angle) {
 //            (default: the whole trigger)
 //   animate(timeline, fill): adds the motion to the timeline. It must end
 //            with `fill` (the full-screen color) fully visible.
+//   onShow(dialog): optional; runs the moment the panel appears, for the
+//            panel's own entrance (About me uses it)
 // Returns open(onClosed, focusAfter): plays it; onClosed runs after it has
 // fully closed, and focus goes to focusAfter (default: the trigger).
 // open() returns false if another panel is already open.
-export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger, animate }) {
+// open.close(then) closes it from code, and runs `then` once it's fully
+// closed (About me's "say hi" uses it to bring out the fortune cookie).
+// Anything inside the panel with .panel-close or [data-panel-close] closes it.
+export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger, animate, onShow }) {
   // A full-screen layer for the flyer, with the flat color on top of it.
   const layer = document.createElement('div');
   layer.className = 'zoom-layer';
@@ -62,6 +67,7 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
       if (dialog.open) dialog.close();
     } else if (!dialog.open) {
       dialog.showModal(); // moves focus inside and makes the page behind un-clickable
+      onShow?.(dialog);
     }
   }
 
@@ -105,6 +111,7 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
   let isOpen = false;
   let needsRebuild = true; // true when the window size (or motion setting) changed
   let onClosed = null;
+  let afterClose = null; // close(then)'s `then`
   let returnFocus = trigger;
 
   function open(callback, focusAfter = trigger) {
@@ -123,9 +130,10 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
     return true;
   }
 
-  function close() {
+  function close(then = null) {
     if (!isOpen) return;
     isOpen = false;
+    afterClose = then;
     // If the window changed size while the panel was open, re-aim the
     // timeline so everything flies back to where it now is.
     if (needsRebuild && timeline.progress() === 1) {
@@ -144,10 +152,15 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
     stage.inert = false;
     returnFocus.focus();
     onClosed?.();
+    const then = afterClose;
+    afterClose = null;
+    then?.();
   }
 
   // ── Wiring ──
-  dialog.querySelector('.panel-close').addEventListener('click', close);
+  for (const button of dialog.querySelectorAll('.panel-close, [data-panel-close]')) {
+    button.addEventListener('click', () => close());
+  }
 
   // Esc while the panel is open: run the animation instead of closing instantly.
   dialog.addEventListener('cancel', (event) => {
@@ -169,5 +182,6 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
   addEventListener('resize', () => (needsRebuild = true));
   reduceMotion.addEventListener('change', () => (needsRebuild = true));
 
+  open.close = close;
   return open;
 }

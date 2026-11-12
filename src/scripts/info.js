@@ -1,41 +1,59 @@
-// ── The "i" in the top right → Info ────────────────────────────
-// Click it (or Enter): it presses in, then the green circle grows until it
-// fills the screen, and the Info panel fades in. Closing plays it backwards
-// and shrinks back into the button. zoom-panel.js does the panel part
-// (closing, Esc, focus, reduced motion); this file is only the circle.
+// ── The "i" in the table's corner → a postcard ─────────────────
+// Click it (or Enter): the screen dims and a postcard pops up in the
+// middle, landing slightly tilted, like it was just set down. Its message
+// scrolls. The ✕, Esc, or a click outside the card closes it (it drops
+// back down), and focus goes back to the "i".
+// With "reduce motion" on, it just fades in and out.
 import { gsap } from 'gsap';
-import { zoomPanel } from './zoom-panel.js';
+import { trapTab } from './focus-trap.js';
 
 const button = document.getElementById('info-open');
+const dialog = document.getElementById('info');
+const card = dialog.querySelector('.postcard');
+const scrim = dialog.querySelector('.postcard-scrim');
+const message = dialog.querySelector('.postcard-message');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const TILT = -1.5; // degrees, once it's down
 
-// A copy of the button does the growing, in the full-screen zoom layer
-// (the real one sits inside the scaled table).
-const flyer = document.createElement('div');
-flyer.className = 'flyer info-flyer';
-flyer.textContent = 'i';
+let tl = null; // the open animation (closing plays it backwards)
 
-function animate(tl, fill) {
-  const rect = button.getBoundingClientRect();
-  const middle = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-  // Big enough that the circle covers the farthest corner of the window.
-  const reach = Math.hypot(Math.max(middle.x, innerWidth - middle.x), Math.max(middle.y, innerHeight - middle.y));
-  const cover = (2 * reach) / rect.width + 1;
-
-  gsap.set(flyer, {
-    left: rect.left, top: rect.top, width: rect.width, height: rect.height,
-    fontSize: rect.height * 0.55, transformOrigin: '50% 50%', scale: 1,
-  });
-  tl.to(flyer, { scale: 0.88, duration: 0.12, ease: 'power2.out' }) // press
-    .to(flyer, { scale: cover, duration: 0.65, ease: 'power3.in' }) // grow over the screen
-    .to(fill, { opacity: 1, duration: 0.12, ease: 'none' }, '-=0.12');
+function open() {
+  if (dialog.open) return;
+  dialog.showModal(); // keeps focus inside, and the page behind can't be clicked
+  dialog.focus(); // the postcard itself, not the ✕ (no focus ring on open)
+  message.scrollTop = 0;
+  tl = gsap.timeline({ onReverseComplete: finishClose });
+  if (reduceMotion.matches) {
+    tl.fromTo([scrim, card], { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' })
+      .set(card, { rotation: TILT }, 0);
+  } else {
+    tl.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'none' })
+      .fromTo(
+        card,
+        { opacity: 0, y: 60, scale: 0.85, rotation: -7 },
+        { opacity: 1, y: 0, scale: 1, rotation: TILT, duration: 0.45, ease: 'back.out(1.6)' },
+        0.05,
+      );
+  }
 }
 
-const openInfo = zoomPanel({
-  trigger: button,
-  dialog: document.getElementById('info'),
-  color: 'var(--green)',
-  flyer,
-  animate,
-});
+function close() {
+  if (!dialog.open || !tl || tl.reversed()) return;
+  tl.timeScale(1.4).reverse();
+}
 
-button.addEventListener('click', () => openInfo());
+function finishClose() {
+  dialog.close();
+  tl = null;
+  button.focus();
+}
+
+button.addEventListener('click', open);
+dialog.querySelector('.postcard-close').addEventListener('click', close);
+scrim.addEventListener('click', close); // a click outside the card
+// Esc: play the closing animation instead of closing at once.
+dialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  close();
+});
+trapTab(dialog);
