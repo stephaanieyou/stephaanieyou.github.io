@@ -362,8 +362,9 @@ document.addEventListener('keydown', (event) => {
   else if (holding) putBack();
 });
 
-// Put everything down (the table's being packed up: contact.js): a held
-// mochi goes back to its spot, and the chopsticks go back on the rest.
+// Put everything down (another page is opening, or the fortune cookie:
+// pages.js, contact.js): a held mochi goes back to its spot, and the
+// chopsticks go back on the rest.
 export function putAway() {
   if (keyboardHeld) sendBackKeyboardHeld();
   if (holding) putBack();

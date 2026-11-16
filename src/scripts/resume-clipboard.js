@@ -99,8 +99,9 @@ function animate(tl, fill) {
     .to(fill, { opacity: 1, duration: 0.15, ease: 'none' }, 'expand+=0.45');
 }
 
-// openResume(onClosed, focusAfter): also used by the shortcuts at the top.
+// openResume(onClosed, focusAfter, { instant }): also used by pages.js.
 export const openResume = zoomPanel({
+  page: 'resume',
   trigger: clipboard,
   dialog: document.getElementById('resume'),
   color: 'var(--cream)', // the bill becomes a clean cream page

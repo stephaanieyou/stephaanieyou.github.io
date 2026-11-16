@@ -10,9 +10,11 @@
 // about-spoon.js and about-panel.js. Anything with [data-panel-close]
 // closes it (the "back to the table" pill and the ✕), same as Esc.
 //
-// The photo is public/img/stephanie.jpg (cropped from about-me.JPG).
-import '@fontsource-variable/fraunces/opsz.css'; // headings
-import '@fontsource-variable/nunito'; // body text
+// The photo is public/img/stephanie.jpg (a 4:3 crop of about-me.JPG, 800×600:
+// twice the size it's shown, for sharp screens).
+// Fonts: Inter, with the site's script font for "about me" and small accents,
+// and Times New Roman italic for "I take ideas from 0 to 1." (built into Macs,
+// iPhones and Windows, so nothing to load).
 ---
 
 <dialog id="about" class="panel about" aria-labelledby="about-title">
@@ -21,9 +23,13 @@ import '@fontsource-variable/nunito'; // body text
       <button type="button" class="about-back" data-panel-close>
         <span aria-hidden="true">←</span> back to the table
       </button>
-      <button type="button" class="about-x" data-panel-close aria-label="Close About me">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
-      </button>
+      <div class="about-close">
+        <!-- Tells keyboard users Esc works (hidden on touch screens) -->
+        <span class="about-esc-hint">press <kbd>esc</kbd> to exit</span>
+        <button type="button" class="about-x" data-panel-close aria-label="Close About me">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"></path></svg>
+        </button>
+      </div>
     </div>
 
     <div class="about-page">
@@ -34,81 +40,75 @@ import '@fontsource-variable/nunito'; // body text
           <img
             class="polaroid-img"
             src="/img/stephanie.jpg"
-            width="288"
+            width="400"
             height="300"
             alt="Stephanie smiling in a sunny courtyard"
           />
-          <figcaption class="polaroid-caption">chef stephanie</figcaption>
         </figure>
 
         <div class="about-words">
-          <p class="about-eyebrow" data-enter="text">
-            Meet the chef <span aria-hidden="true">//</span> About me
-          </p>
-          <!-- tabindex="-1": focus lands here when the page opens (about-panel.js) -->
-          <h1 class="about-title" id="about-title" tabindex="-1" data-enter="text">
-            I take ideas from 0&nbsp;to&nbsp;1.
+          <!-- The page's heading. tabindex="-1": focus lands here when the
+               page opens (about-panel.js) -->
+          <h1 class="about-eyebrow" id="about-title" tabindex="-1" data-enter="text">
+            <span class="about-h-caps">meet the chef</span>
+            <span class="about-h-script">about me</span>
           </h1>
-          <p class="about-lede" data-enter="text">
-            Hi, I'm Stephanie, a recent Duke grad in Statistics and Computer Science.
-          </p>
-          <p class="about-more" data-enter="text">
-            I'm currently a software engineer at Amazon, building customer-service
-            chatbots. Outside of work, you can find me [X, Y and Z].
-          </p>
+          <div class="about-bio">
+            <p data-enter="text">hi, i'm stephanie! i'm neither cantonese, nor am i good at cooking :').</p>
+            <p data-enter="text">
+              i'm from dallas, tx, and recently graduated from duke with a degree in computer science/statistics. i currently work on optimizing the
+              customer service experience at amazon.
+            </p>
+            <p data-enter="text">outside of work, you can find me:</p>
+            <ul data-enter="text">
+              <li>finding my next hyperfixation pop-up/restaurant</li>
+              <li>(trying to) achieve my goal of running a 5k sub-30 minutes</li>
+              <li>crafting my next signature caffeinated (or nostalgic) drink</li>
+              <li>reading a thriller novel with a hint of romance</li>
+              <li>discovering #niche songs for my next vlog</li>
+              <li>curating the perfect photo dump and date</li>
+            </ul>
+          </div>
         </div>
       </div>
 
-      <!-- Row 2: three cards -->
+      <!-- A clear break between the fun intro and the professional part -->
+      <hr class="about-divider" />
+
+      <!-- Row 2: two cards -->
       <div class="about-cards">
         <section class="about-card" aria-labelledby="about-bring" data-enter="card">
-          <h2 id="about-bring">What I bring to the table</h2>
+          <h2 id="about-bring">What do I bring to the table?</h2>
+          <p class="about-card-lead">I take ideas from 0&nbsp;to&nbsp;1.</p>
           <ol class="about-list">
             <li>
-              <strong>Data-first decisions.</strong> My stats background means I define
-              the metric before the solution, and let results settle the debate.
+              <strong>Product sense with technical depth:</strong> I can define what to
+              build, analyze how it’s used, and talk tradeoffs with engineers.
             </li>
             <li>
-              <strong>Technical fluency.</strong> I ship production code, so I can scope
-              tradeoffs with engineers and move quickly.
+              <strong>End-to-end ownership:</strong> I drive work from the first question
+              to the final result, and keep everyone aligned along the way.
             </li>
             <li>
-              <strong>Customer-obsessed, results-driven.</strong> I start from the
-              customer's problem and measure success in outcomes, not output.
+              <strong>A customer-first mindset:</strong> I step into my customers’ shoes
+              and build from there.
             </li>
           </ol>
         </section>
 
-        <section class="about-card about-card-venn" aria-labelledby="about-best" data-enter="card">
-          <h2 id="about-best">Where I work best</h2>
-          <svg
-            class="venn"
-            viewBox="0 0 280 212"
-            role="img"
-            aria-label="Venn diagram: three overlapping circles labeled product, data, and tech, with “me” where all three overlap."
-          >
-            <circle class="venn-product" cx="106" cy="80" r="68"></circle>
-            <circle class="venn-data" cx="174" cy="80" r="68"></circle>
-            <circle class="venn-tech" cx="140" cy="138" r="68"></circle>
-            <text class="venn-label" x="72" y="66">product</text>
-            <text class="venn-label" x="208" y="66">data</text>
-            <text class="venn-label" x="140" y="180">tech</text>
-            <text class="venn-me" x="140" y="110">me</text>
-          </svg>
-        </section>
-
         <!-- The one cream card, so it stands out on the green -->
-        <section class="about-card about-card-cream" aria-labelledby="about-kitchens" data-enter="card">
-          <h2 id="about-kitchens">The kitchens I thrive in</h2>
+        <section class="about-card about-card-cream" aria-labelledby="about-thrive" data-enter="card">
+          <h2 id="about-thrive">Where I thrive</h2>
           <p>
-            Customer-facing teams where work ships fast, feedback is direct, and
-            success is measured in real results. I do my best work close to users,
-            owning a problem from first question to final number.
+            Collaborative, customer-facing teams that move fast, ship with care, and
+            create tangible impact. I’m always spotting ways to make a product better,
+            and I love pitching ideas that make a real difference for users.
           </p>
-          <!-- Closes this page, then the fortune cookie (contact) comes out -->
-          <button type="button" class="about-say-hi" id="about-say-hi">
-            sound like your team? say hi <span aria-hidden="true">→</span>
-          </button>
+          <!-- Straight to the contact page: the fortune cookie, cracked
+               open (pages.js swaps it in, no animation) -->
+          <a href="/contact" class="about-say-hi" id="about-say-hi" data-go="contact">
+            sound like your cup of tea? say&nbsp;hi&nbsp;<span aria-hidden="true">→</span>
+          </a>
         </section>
       </div>
     </div>
@@ -122,10 +122,19 @@ import '@fontsource-variable/nunito'; // body text
     --panel-text: var(--cream);
     --panel-accent: var(--yellow);
     --panel-ui: var(--cream);
-    --ab-soft: color-mix(in srgb, var(--cream) 82%, var(--green)); /* quieter words */
     --ab-line: color-mix(in srgb, var(--cream) 35%, transparent); /* card outlines */
-    --ab-mint: #cfe6d4; /* the floor tiles' mint */
-    font-family: var(--font-body);
+    /* A warm, softer paper for the cream card and the polaroid (bright
+       white glares against the green) */
+    --ab-paper: #f2e9d6;
+    --ab-gutter: 40px; /* space at the window's sides */
+    font-family: var(--font-sans);
+    /* It scrolls when it doesn't fit, with no scrollbar showing, and
+       scrolling past the end doesn't bounce the page behind. */
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+  #about::-webkit-scrollbar {
+    display: none;
   }
 
   .about-inner {
@@ -133,14 +142,22 @@ import '@fontsource-variable/nunito'; // body text
     min-height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 24px 40px 36px;
+    padding: 0 var(--ab-gutter) 56px;
   }
 
-  /* ── Top bar: "← back to the table" and ✕ ── */
+  /* ── Top bar: "← back to the table" and ✕ ──
+     Stays at the top while the page scrolls under it, fading into the
+     green so the words slide away softly. */
   .about-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin: 0 calc(-1 * var(--ab-gutter));
+    padding: 24px var(--ab-gutter) 28px;
+    background: linear-gradient(var(--green) 60%, color-mix(in srgb, var(--green) 0%, transparent));
   }
   .about-back,
   .about-x {
@@ -156,7 +173,7 @@ import '@fontsource-variable/nunito'; // body text
     height: 44px;
     padding: 0 20px 0 16px;
     border-radius: 999px;
-    font: 700 15px/1 var(--font-body);
+    font: 700 15px/1 var(--font-sans);
   }
   .about-back span {
     display: inline-block;
@@ -165,6 +182,22 @@ import '@fontsource-variable/nunito'; // body text
   }
   .about-back:hover span {
     transform: translateX(-3px);
+  }
+  .about-close {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .about-esc-hint {
+    font: 500 14px/1 var(--font-sans);
+    color: var(--cream);
+    opacity: 0.85;
+  }
+  /* No keyboard on a phone or tablet: no hint. */
+  @media (hover: none) {
+    .about-esc-hint {
+      display: none;
+    }
   }
   .about-x {
     width: 44px;
@@ -192,7 +225,7 @@ import '@fontsource-variable/nunito'; // body text
     outline-offset: 3px;
   }
   /* The heading only gets focus so screen readers start there; no ring. */
-  #about .about-title:focus {
+  #about-title:focus {
     outline: none;
   }
 
@@ -205,27 +238,26 @@ import '@fontsource-variable/nunito'; // body text
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 40px;
-    padding-top: 8px;
+    gap: 56px;
   }
 
   /* ── Row 1 ── */
   .about-intro {
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 450px 1fr;
     align-items: center;
     gap: 64px;
   }
 
   /* The polaroid */
   .polaroid {
-    --photo-w: 288px;
-    --photo-h: 300px;
+    /* Landscape, like the photo (4:3). Narrower on small phones. */
+    --photo-w: min(400px, 100vw - 80px);
     justify-self: center;
     position: relative;
     margin: 0;
     padding: 16px 16px 58px;
-    background: #fff;
+    background: var(--ab-paper);
     rotate: -4deg; /* (GSAP's drop-in adds its own rotation on top of this) */
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.12),
@@ -234,7 +266,8 @@ import '@fontsource-variable/nunito'; // body text
   .polaroid-img {
     display: block;
     width: var(--photo-w);
-    height: var(--photo-h);
+    height: auto;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     background: #e9e1d3; /* while it loads */
   }
@@ -252,55 +285,65 @@ import '@fontsource-variable/nunito'; // body text
     /* torn-ish ends */
     clip-path: polygon(3% 0, 97% 4%, 100% 30%, 98% 62%, 100% 100%, 2% 96%, 0 66%, 3% 34%);
   }
-  .polaroid-caption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 12px;
-    text-align: center;
-    font: 400 28px/1 var(--font-script);
-    color: var(--ink);
-  }
 
   /* The words */
   .about-words {
-    max-width: 720px;
+    max-width: 640px;
   }
+  /* The heading: "MEET THE CHEF" in small Inter capitals, then "about me" big in
+     yellow script, with a thin line under both. */
   .about-eyebrow {
-    margin: 0 0 16px;
-    font: 800 13px/1 var(--font-body);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid color-mix(in srgb, var(--cream) 40%, transparent);
+    font-weight: 400;
+  }
+  .about-h-caps {
+    margin-bottom: 4px;
+    font: 700 15px/1.2 var(--font-sans);
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--cream);
   }
-  .about-title {
-    margin: 0 0 22px;
-    font: 600 68px/1.04 var(--font-display);
-    letter-spacing: -0.02em;
+  /* Big, since scripts read small. 24px+ counts as large text, so yellow
+     on green (4.4:1) passes. */
+  .about-h-script {
+    font: 400 64px/1.05 var(--font-script);
     color: var(--yellow);
   }
-  .about-lede,
-  .about-more {
-    text-wrap: pretty; /* no one-word last lines */
-  }
-  .about-lede {
-    margin: 0 0 14px;
-    font-size: 24px;
-    line-height: 1.4;
+  /* The bio under the heading: all one size */
+  .about-bio {
+    font: 400 17px/1.5 var(--font-sans);
     color: var(--cream);
   }
-  .about-more {
+  .about-bio p {
+    margin: 0 0 12px;
+    text-wrap: pretty; /* no one-word last lines */
+  }
+  .about-bio ul {
     margin: 0;
-    max-width: 600px;
-    font-size: 19px;
-    line-height: 1.55;
-    color: var(--ab-soft);
+    padding-left: 1.25em;
+  }
+  .about-bio li::marker {
+    color: var(--yellow);
   }
 
-  /* ── Row 2: three cards, equal height ── */
+  /* ── The line between the intro and the cards ── */
+  .about-divider {
+    width: 100%;
+    height: 2px;
+    margin: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--cream) 40%, transparent);
+  }
+
+  /* ── Row 2: two cards, equal height ── */
   .about-cards {
     display: grid;
-    grid-template-columns: 1.25fr 0.9fr 1fr;
+    grid-template-columns: 1.2fr 1fr;
     gap: 20px;
   }
   .about-card {
@@ -312,13 +355,22 @@ import '@fontsource-variable/nunito'; // body text
     border-radius: 14px;
     background: color-mix(in srgb, var(--cream) 5%, transparent);
   }
+  /* Card titles: small spaced-out capitals, like "MEET THE CHEF" */
   .about-card h2 {
     margin: 0 0 16px;
-    font: 600 21px/1.2 var(--font-display);
-    color: var(--cream); /* (yellow on green is 4.4:1: only for the big title) */
+    font: 700 15px/1.2 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream); /* (yellow on green is 4.4:1: only for large text) */
   }
 
-  /* 1. Numbered list, numbers in small yellow circles */
+  /* 1. A big yellow line in Times New Roman italic ("I take ideas from 0 to 1."),
+        then a numbered list with the numbers in small yellow circles */
+  .about-card-lead {
+    margin: -4px 0 20px;
+    font: italic 400 42px/1.1 'Times New Roman', Times, serif;
+    color: var(--yellow); /* large text, so 3:1 is enough (it's 4.2:1) */
+  }
   .about-list {
     margin: 0;
     padding: 0;
@@ -333,6 +385,7 @@ import '@fontsource-variable/nunito'; // body text
     position: relative;
     padding-left: 36px;
     counter-increment: bring;
+    text-wrap: pretty; /* no one-word last lines */
   }
   .about-list li::before {
     content: counter(bring);
@@ -346,51 +399,16 @@ import '@fontsource-variable/nunito'; // body text
     border-radius: 50%;
     background: var(--yellow);
     color: var(--ink);
-    font: 800 12px/1 var(--font-body);
+    font: 800 12px/1 var(--font-sans);
   }
   .about-list strong {
-    font-weight: 800;
+    font-weight: 600;
   }
 
-  /* 2. The Venn diagram: cream, yellow, and mint circles */
-  .venn {
-    display: block;
-    width: 100%;
-    max-width: 280px;
-    margin: auto;
-  }
-  .venn circle {
-    stroke-width: 1.5;
-    fill-opacity: 0.1;
-  }
-  .venn-product {
-    fill: var(--cream);
-    stroke: var(--cream);
-  }
-  .venn-data {
-    fill: var(--yellow);
-    stroke: var(--yellow);
-  }
-  .venn-tech {
-    fill: var(--ab-mint);
-    stroke: var(--ab-mint);
-  }
-  .venn-label {
-    font: 800 14px var(--font-body);
-    letter-spacing: 0.02em;
-    text-anchor: middle;
-    fill: var(--cream);
-  }
-  .venn-me {
-    font: 400 30px var(--font-script);
-    fill: var(--cream);
-    text-anchor: middle;
-  }
-
-  /* 3. The cream card */
+  /* 2. The cream card */
   .about-card-cream {
-    border-color: var(--cream);
-    background: var(--cream);
+    border-color: var(--ab-paper);
+    background: var(--ab-paper);
     color: var(--ink);
   }
   .about-card-cream h2 {
@@ -430,62 +448,18 @@ import '@fontsource-variable/nunito'; // body text
     .about-intro {
       gap: 40px;
     }
-    .about-title {
-      font-size: 56px;
-    }
-    .about-lede {
-      font-size: 21px;
-    }
-    .about-more {
-      font-size: 17px;
-    }
   }
-  /* Short but wide windows (a laptop at 1280×720): a smaller polaroid and
-     tighter gaps, so there's little or no scrolling. */
-  @media (max-height: 820px) and (min-width: 901px) {
-    .about-inner {
-      padding-top: 16px;
-      padding-bottom: 24px;
-    }
-    .about-page {
-      gap: 24px;
-      padding-top: 0;
-    }
-    .polaroid {
-      --photo-w: 230px;
-      --photo-h: 240px;
-      padding-bottom: 50px;
-    }
-    .about-intro {
-      grid-template-columns: 290px 1fr;
-    }
-    .about-title {
-      font-size: 54px;
-      margin-bottom: 16px;
-    }
-    .about-card {
-      padding: 20px 24px;
-    }
-  }
-  /* Narrow: everything stacks, and the page scrolls. */
+  /* Narrow: everything stacks. */
   @media (max-width: 900px) {
-    .about-inner {
-      padding: 16px 16px 32px;
+    #about {
+      --ab-gutter: 16px;
     }
-    .about-page {
-      padding-top: 24px;
+    .about-bar {
+      padding-top: 16px;
     }
     .about-intro,
     .about-cards {
       grid-template-columns: 1fr;
-    }
-    .about-title {
-      font-size: 44px;
-    }
-  }
-  @media (max-width: 380px) {
-    .polaroid {
-      scale: 0.85;
     }
   }
 </style>

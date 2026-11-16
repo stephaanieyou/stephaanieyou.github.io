@@ -68,8 +68,16 @@ menu.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.target === menu) goToTable();
 });
 
-// Esc: slide away instead of vanishing instantly.
+// Esc: slide away instead of vanishing instantly. Browsers send 'cancel'
+// for Esc on a dialog, but not always (some skip it for a dialog that
+// opened before you'd clicked anything, like this one), so listen for the
+// key too. Whichever comes first wins; goToTable() ignores the other.
 menu.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  goToTable();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !menu.open) return;
   event.preventDefault();
   goToTable();
 });

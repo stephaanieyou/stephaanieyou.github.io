@@ -3,16 +3,17 @@
 // the panel itself is fading in). In under 0.8s:
 //   1. the polaroid drops in from slightly above, its tilt settling
 //   2. the words fade up, one after another
-//   3. the three cards rise in
-// With "reduce motion" there's none of this: the panel just fades in.
-// Either way, focus goes to the big heading, so screen readers start there.
+//   3. the two cards rise in
+// With "reduce motion", or opened by its address or a link (no animation),
+// there's none of this. Either way, focus goes to the big heading, so
+// screen readers start there.
 import { gsap } from 'gsap';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let entrance = null;
 
-export function enterAbout(dialog) {
+export function enterAbout(dialog, { instant = false } = {}) {
   const polaroid = dialog.querySelector('[data-enter="drop"]');
   const words = dialog.querySelectorAll('[data-enter="text"]');
   const cards = dialog.querySelectorAll('[data-enter="card"]');
@@ -21,7 +22,7 @@ export function enterAbout(dialog) {
   dialog.querySelector('#about-title').focus({ preventScroll: true });
 
   entrance?.kill();
-  if (reduceMotion.matches) {
+  if (reduceMotion.matches || instant) {
     gsap.set([polaroid, ...words, ...cards], { clearProps: 'opacity,transform' });
     return;
   }

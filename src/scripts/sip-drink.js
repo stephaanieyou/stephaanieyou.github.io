@@ -17,6 +17,7 @@ const TIP = 1.4; // tipping toward you opens up the surface's oval: 1.4× taller
 const TURN = -6; // degrees: the handle side comes up a little as you drink
 
 // Options:
+//   page:    its name in the address bar ('projects' → /projects)
 //   button:  the drink's button on the table
 //   dialog:  the panel it opens
 //   color:   the full-screen color the sip ends on (the drink's color)
@@ -31,7 +32,7 @@ const TURN = -6; // degrees: the handle side comes up a little as you drink
 //   stays:  the layer that stays on the table (e.g. 'saucer'), if any
 // Returns open(), the same as zoomPanel().
 export function sipDrink({
-  button, dialog, color, theme, box, surface,
+  page, button, dialog, color, theme, box, surface,
   surfaceLayer, surfaceColor, edgeColor, floating = [], stays,
 }) {
   const layer = (name) => `[data-layer="${name}"]`;
@@ -132,7 +133,7 @@ export function sipDrink({
       .to(screenFill, { opacity: 1, duration: 0.2, ease: 'none' }, 'sip+=0.9');
   }
 
-  const open = zoomPanel({ trigger: button, dialog, color, theme, flyer, hide: onTable, animate });
+  const open = zoomPanel({ page, trigger: button, dialog, color, theme, flyer, hide: onTable, animate });
   button.addEventListener('click', () => open());
   return open;
 }

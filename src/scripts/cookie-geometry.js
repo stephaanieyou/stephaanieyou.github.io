@@ -1,62 +1,79 @@
 // ── The fortune cookie (contact) ───────────────────────────────
-// Measured from the art in art/fortune-cookie-svg/ (in stage px: 1440×900,
-// which is the 2880×1800 art at half size). Used by the page (to place and
-// crop it) and by contact.js (to move things around).
+// Measured from the art in art/fortune-cookie-svg/, in stage px (the
+// 1440×900 table, which is the 2880×1800 art at half size), as drawn.
+// It's shown smaller, next to the check (the clipboard), below the soup:
+// see `size` and `spot`. Used by the page (to crop and place each layer) and by
+// contact.js (to move things around).
+//
+// Everything below is as drawn (full size), except where it says "on the
+// table": those are where things end up, in stage px.
 export const COOKIE = {
+  // How big it's shown (the whole plate and cookie), and where the middle
+  // of the plate goes on the table: right of the check, under the soup.
+  size: 0.42,
+  spot: { x: 590, y: 764 },
+  plateMid: { x: 635.5, y: 504.7 },
+  // How much thicker its ink lines are drawn, so they're as bold as the
+  // other dishes' at this small size (in the art's 5760-wide units).
+  line: 10,
+
   // Each layer: a box around its drawing, with a little room (it's cropped
   // to this box).
-  left: { box: { x: 444, y: 291, w: 206, h: 263 } },
-  right: { box: { x: 598, y: 291, w: 258, h: 274 } },
+  plate: { box: { x: 352, y: 403, w: 567, h: 203 } },
+  left: { box: { x: 443, y: 290, w: 209, h: 265 } },
+  right: { box: { x: 597, y: 290, w: 260, h: 276 } },
   slip: {
-    box: { x: 423, y: 362, w: 191, h: 68 },
-    // The slip is drawn off to the left; it lives between the halves,
-    // tucked in the fold (behind both) while the cookie's closed.
-    // (+218, +69) in the 2880×1800 art.
+    box: { x: 422, y: 361, w: 193, h: 70 },
+    // The slip is drawn off to the left. It lives between the wings,
+    // tucked behind both while the cookie's closed: moved this far (half
+    // of (+218, +69) in the 2880×1800 art) and tilted this much (degrees).
     shift: { x: 109, y: 34.5 },
+    tilt: -3,
+    // The drawn slip itself (no room around it): the text sits on this.
+    paper: { x: 428.4, y: 366.9, w: 180.9, h: 58.2 },
   },
   crumbs: {
-    box: { x: 470, y: 252, w: 115, h: 101 },
-    // Moved from where they're drawn to the top of the crack, where they
-    // burst out.
-    shift: { x: 100, y: 27 },
+    box: { x: 469, y: 251, w: 117, h: 104 },
+    // Moved from where they're drawn to just above the crack.
+    shift: { x: 106, y: 186 },
   },
 
-  // What each half turns around as it cracks open: the bottom of the crease.
-  hinge: { left: { x: 625, y: 520 }, right: { x: 640, y: 520 } },
-  // The bottom middle of the cookie, as drawn.
-  bottom: { x: 650, y: 560 },
+  // Where the wings meet at the bottom: the wiggle and the squeeze turn
+  // around this.
+  crease: { x: 640, y: 530 },
+  // What each wing turns around as it cracks open: the left one's bottom
+  // right, the right one's bottom left (both near the crease).
+  hinge: { left: { x: 632, y: 540 }, right: { x: 646, y: 545 } },
+  // The middle of the plate's bottom edge: the cookie squishes onto this.
+  base: { x: 635, y: 600 },
 
-  // The middle of the cookie, as drawn: it drops (shrinks) toward this.
-  mid: { x: 650, y: 428 },
-  // How much thicker its ink lines are drawn (in the art's 5760-wide
-  // units: 12 adds about 1px at its size on the table).
-  line: 12,
-
-  // Where it sits on the table: smaller than drawn (size), with its bottom
-  // middle at `place` (left of the pineapple bun, above the tea egg),
-  // tilted counterclockwise (degrees).
-  size: 0.36,
-  place: { x: 136, y: 326 },
-  tilt: -30,
-  // Getting there: it's dropped onto the table. (Seen from above, so it
-  // starts bigger, as if it's up near you, and shrinks as it falls.)
-  // No shadow.
-  // How big it starts and how long the fall takes (seconds).
-  drop: { scale: 1.7, fall: 0.5 },
-  // Cracking: each half pulls this far out (as drawn, so it shrinks with
-  // `size`), tilting this much. Kept small enough that, cracked open, it
-  // doesn't touch the bun plate, the egg, or the table's edge.
-  crack: { x: 42, rotation: 14 },
-  // The crumbs: how high they burst up before falling (stage px).
-  crumbsUp: 30,
+  // Cracking: each wing slides this far out (and up a touch, so its outer
+  // tip doesn't dip off the plate), tilting this much (degrees).
+  crack: { x: 50, y: -12, rotation: 17 },
+  // The fortune (on the table): where the slip's middle rises to, and how
+  // big it gets compared to as drawn.
+  reveal: { x: 620, y: 560, scale: 2.4 },
+  // The crumbs (on the table): how high they pop up, then how far they
+  // fall from there.
+  pop: { up: 24, fall: 40 },
 };
 
-// Where a drawn point / box ends up, with the cookie at COOKIE.size and
-// sitting at COOKIE.place.
-export const shownPoint = (p) => ({
-  x: COOKIE.place.x + (p.x - COOKIE.bottom.x) * COOKIE.size,
-  y: COOKIE.place.y + (p.y - COOKIE.bottom.y) * COOKIE.size,
-});
-export const shown = (box) => ({ ...shownPoint(box), w: box.w * COOKIE.size, h: box.h * COOKIE.size });
-// The same, for a layer that's also shifted from where it's drawn.
-export const shifted = (box, shift) => shown({ ...box, x: box.x + shift.x, y: box.y + shift.y });
+// Where the cookie's layers are placed: everything is laid out as drawn,
+// then moved and shrunk by this (CSS transform, from the top left).
+export const placed = {
+  x: COOKIE.spot.x - COOKIE.plateMid.x * COOKIE.size,
+  y: COOKIE.spot.y - COOKIE.plateMid.y * COOKIE.size,
+};
+
+// Where something drawn at `box` is shown after moving it by `shift`.
+export const shifted = (box, shift) => ({ ...box, x: box.x + shift.x, y: box.y + shift.y });
+
+// Where the fortune's text goes on the table: the drawn slip at its
+// revealed size, with its middle at reveal.x / reveal.y.
+export const fortuneBox = () => {
+  const { paper } = COOKIE.slip;
+  const { x, y, scale } = COOKIE.reveal;
+  const w = paper.w * scale;
+  const h = paper.h * scale;
+  return { x: x - w / 2, y: y - h / 2, w, h };
+};

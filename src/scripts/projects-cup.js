@@ -5,8 +5,10 @@
 import { CUP } from './cup-geometry.js';
 import { sipDrink } from './sip-drink.js';
 
-// openProjects(onClosed, focusAfter): the same sip, without clicking the cup.
+// openProjects(onClosed, focusAfter, { instant }): opens it without clicking
+// the cup (pages.js uses it).
 export const openProjects = sipDrink({
+  page: 'projects',
   button: document.getElementById('cup'),
   dialog: document.getElementById('projects'),
   color: 'var(--milk-tea)', // sips until the tea fills the screen...

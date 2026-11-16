@@ -2,13 +2,12 @@
 // openAbout() lifts the spoon in the soup toward you and zooms into the
 // broth until the broth fills the screen, then shows the About Me panel.
 // Opening, closing, Esc, and focus are handled by zoom-panel.js; this file
-// is the spoon's part of the animation, plus the panel's "say hi" button.
-// The panel's own entrance is in about-panel.js.
+// is the spoon's part of the animation. The panel's own entrance is in
+// about-panel.js. (Its "say hi" link goes to /contact: pages.js.)
 import { gsap } from 'gsap';
 import { SPOON } from './spoon-geometry.js';
 import { zoomPanel, coverScale } from './zoom-panel.js';
 import { enterAbout } from './about-panel.js';
-import { showContact } from './contact.js';
 
 const spoon = document.getElementById('spoon-bowl'); // the spoon button in the soup
 
@@ -73,6 +72,7 @@ function animate(tl, fill) {
 // openAbout(onClosed): plays the zoom and shows the panel. Returns false
 // if another panel is already open.
 export const openAbout = zoomPanel({
+  page: 'about',
   trigger: spoon,
   dialog: document.getElementById('about'),
   color: 'var(--broth)', // zooms into the broth...
@@ -81,7 +81,3 @@ export const openAbout = zoomPanel({
   animate,
   onShow: enterAbout, // the polaroid, words, and cards come in
 });
-
-// "sound like your team? say hi →": close About, then the fortune cookie
-// comes out and cracks open (the same as the "contact" shortcut).
-document.getElementById('about-say-hi').addEventListener('click', () => openAbout.close(showContact));

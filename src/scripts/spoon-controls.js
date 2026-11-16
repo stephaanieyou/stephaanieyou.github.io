@@ -54,11 +54,13 @@ bowlSpoon.addEventListener('click', () => {
   }, DOUBLE_CLICK_MS);
 });
 
-// Straight to About me (the shortcuts at the top): if the spoon's on the
-// table, it dips into the soup first, then the usual zoom. Focus comes back
-// to `focusAfter` when About closes.
-export async function goToAbout(focusAfter) {
-  if (state() === 'moving' || state() === 'about' || waiting) return;
-  if (state() === 'table') await move('in');
-  if (openAbout(() => setState('bowl'), focusAfter)) setState('about');
+// Straight to About me, no animation (pages.js: its address, or the link
+// at the top). The spoon stays where it is. Focus comes back to
+// `focusAfter` when About closes.
+export function jumpToAbout(focusAfter, { record = true } = {}) {
+  if (state() === 'moving' || state() === 'about' || waiting) return false;
+  const was = state();
+  if (!openAbout(() => setState(was), focusAfter, { instant: true, record })) return false;
+  setState('about');
+  return true;
 }

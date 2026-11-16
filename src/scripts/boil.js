@@ -1,6 +1,6 @@
 // ── "Boiling line" on the table ────────────────────────────────
 // Cartoon lines that are redrawn every frame jitter a little. To get that
-// on the table and everything on it, an SVG filter (#boil, in index.astro;
+// on the table and everything on it, an SVG filter (#boil, in Cafe.astro;
 // #boil-soft is a gentler one for the fortune)
 // nudges the lines around by a bit of random noise. Swapping the noise's
 // seed about 10 times a second, in steps rather than smoothly, makes it

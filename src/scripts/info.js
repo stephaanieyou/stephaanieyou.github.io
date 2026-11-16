@@ -51,8 +51,15 @@ function finishClose() {
 button.addEventListener('click', open);
 dialog.querySelector('.postcard-close').addEventListener('click', close);
 scrim.addEventListener('click', close); // a click outside the card
-// Esc: play the closing animation instead of closing at once.
+// Esc: play the closing animation instead of closing at once. Browsers
+// send 'cancel' for Esc on a dialog, but not always, so listen for the key
+// too (close() ignores the second one).
 dialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  close();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !dialog.open) return;
   event.preventDefault();
   close();
 });

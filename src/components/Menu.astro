@@ -91,10 +91,14 @@ const dishes = [
 
 <!-- Open the menu right away, while the page is still loading, so the
      table never flashes on screen first. -->
+<!-- Only at / : opened at another page's address (/about, …), the page is
+     shown straight away instead (pages.js), with no menu first. -->
 <script is:inline>
-  const menu = document.getElementById('menu');
-  menu.showModal();
-  menu.focus();
+  if (document.body.dataset.page === 'table') {
+    const menu = document.getElementById('menu');
+    menu.showModal();
+    menu.focus();
+  }
 </script>
 
 <style is:global>
@@ -123,7 +127,7 @@ const dishes = [
     background: transparent; /* the tiles are drawn by ::before, below */
   }
   /* Covers the table with the same checkered tiles as behind it (set up in
-     index.astro). It fades out as the menu slides away (--cover: 1 → 0). */
+     Cafe.astro). It fades out as the menu slides away (--cover: 1 → 0). */
   .menu::before {
     content: '';
     position: fixed;

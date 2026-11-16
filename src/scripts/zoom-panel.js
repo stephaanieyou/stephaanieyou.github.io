@@ -5,10 +5,13 @@
 //   2. that color changes to the page's own color (red or green)
 //   3. the panel (<dialog>) fades in on top of it
 //   4. closing (X or Esc) plays it all backwards and returns focus
+// Opened by its address or a link at the top instead (pages.js), a page is
+// just there, with no animation, and closes the same way.
 // This file does everything that's the same for both. Each dish's own file
 // only supplies its flyer and its animation (the `animate` function).
 import { gsap } from 'gsap';
 import { trapTab } from './focus-trap.js';
+import { showing } from './address.js';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = document.getElementById('stage'); // the table and everything on it
@@ -32,6 +35,7 @@ export function coverScale(rx, ry, angle) {
 }
 
 // Set up one panel. Options:
+//   page:    its name in the address bar ('about' → /about)
 //   trigger: the button on the table that opens it (focus returns here)
 //   dialog:  the <dialog> panel
 //   color:   the full-screen color the zoom ends on (the dish's color)
@@ -42,15 +46,16 @@ export function coverScale(rx, ry, angle) {
 //            (default: the whole trigger)
 //   animate(timeline, fill): adds the motion to the timeline. It must end
 //            with `fill` (the full-screen color) fully visible.
-//   onShow(dialog): optional; runs the moment the panel appears, for the
-//            panel's own entrance (About me uses it)
-// Returns open(onClosed, focusAfter): plays it; onClosed runs after it has
-// fully closed, and focus goes to focusAfter (default: the trigger).
+//   onShow(dialog, { instant }): optional; runs the moment the panel
+//            appears, for the panel's own entrance (About me uses it)
+// Returns open(onClosed, focusAfter, { instant, record }): plays it;
+// onClosed runs after it has fully closed, and focus goes to focusAfter
+// (default: the trigger). instant: no animation, it's just open (and it
+// closes the same way). record: false to leave the address bar alone.
 // open() returns false if another panel is already open.
-// open.close(then) closes it from code, and runs `then` once it's fully
-// closed (About me's "say hi" uses it to bring out the fortune cookie).
+// open.close({ instant, record }) closes it from code (pages.js uses it).
 // Anything inside the panel with .panel-close or [data-panel-close] closes it.
-export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger, animate, onShow }) {
+export function zoomPanel({ page, trigger, dialog, color, theme, flyer, hide = trigger, animate, onShow }) {
   // A full-screen layer for the flyer, with the flat color on top of it.
   const layer = document.createElement('div');
   layer.className = 'zoom-layer';
@@ -67,7 +72,7 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
       if (dialog.open) dialog.close();
     } else if (!dialog.open) {
       dialog.showModal(); // moves focus inside and makes the page behind un-clickable
-      onShow?.(dialog);
+      onShow?.(dialog, { instant: false });
     }
   }
 
@@ -111,29 +116,49 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
   let isOpen = false;
   let needsRebuild = true; // true when the window size (or motion setting) changed
   let onClosed = null;
-  let afterClose = null; // close(then)'s `then`
   let returnFocus = trigger;
+  let openedInstantly = false; // then it closes instantly too
+  let recordClose = true; // put the table back in the address bar on close
 
-  function open(callback, focusAfter = trigger) {
+  function open(callback, focusAfter = trigger, { instant = false, record = true } = {}) {
     if (busy || isOpen) return false;
     busy = true;
     isOpen = true;
     onClosed = callback;
     returnFocus = focusAfter;
+    openedInstantly = instant;
     stage.inert = true; // nothing on the table reacts while this is going
     if (needsRebuild && (!timeline || timeline.progress() === 0)) {
       timeline?.revert();
       timeline = build();
       needsRebuild = false;
     }
-    timeline.play(0);
+    showing(page, { record });
+    if (instant) {
+      // Straight to the end: the page's color, and the panel on it.
+      timeline.pause().progress(1, true);
+      dialog.showModal();
+      onShow?.(dialog, { instant: true });
+    } else {
+      timeline.play(0);
+    }
     return true;
   }
 
-  function close(then = null) {
+  function close({ instant = openedInstantly, record = true } = {}) {
     if (!isOpen) return;
     isOpen = false;
-    afterClose = then;
+    recordClose = record;
+    if (instant) {
+      // Straight back to the table: undo everything the timeline did (it's
+      // built again next time).
+      if (dialog.open) dialog.close();
+      timeline.revert();
+      timeline = null;
+      needsRebuild = true;
+      finishClose();
+      return;
+    }
     // If the window changed size while the panel was open, re-aim the
     // timeline so everything flies back to where it now is.
     if (needsRebuild && timeline.progress() === 1) {
@@ -150,11 +175,9 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
   function finishClose() {
     busy = false;
     stage.inert = false;
+    showing('table', { record: recordClose });
     returnFocus.focus();
     onClosed?.();
-    const then = afterClose;
-    afterClose = null;
-    then?.();
   }
 
   // ── Wiring ──
@@ -174,9 +197,14 @@ export function zoomPanel({ trigger, dialog, color, theme, flyer, hide = trigger
   });
   // Keep Tab / Shift+Tab looping inside the panel.
   trapTab(dialog);
-  // Esc during the zoom, before the panel has appeared.
+  // Esc, any time it's open (or opening). The browser's own Esc for
+  // dialogs (the 'cancel' above) doesn't always come through (some
+  // browsers skip it, or only on a second press), so listen for the key
+  // too. Whichever comes first closes it; the other then does nothing.
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isOpen && !dialog.open) close();
+    if (event.key !== 'Escape' || !isOpen) return;
+    event.preventDefault();
+    close();
   });
 
   addEventListener('resize', () => (needsRebuild = true));
