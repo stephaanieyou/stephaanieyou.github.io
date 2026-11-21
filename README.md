@@ -56,7 +56,8 @@ src/
     info.js          the postcard: pops up first, flips over, and comes back from the "i" and the little menu
   data/projects.json the projects, one drink each (see "Adding a project" below)
   data/projects.ts   checks projects.json when the site is built, and sorts it
-  data/contact.js    your email, LinkedIn, and resume link (on the fortune)
+  data/site.js       your name and links (linkedin, github, resume, email): the postcard and the fortune both read them
+  data/contact.js    the fortune's contact details (from site.js)
     spoon-move.js, spoon-controls.js   spoon between table and soup
     *-geometry.js    measurements taken from the art
 public/fonts/        put Tempting.woff2 here
@@ -177,7 +178,7 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - The ✕ on the slip, Esc, clicking a wing, or clicking the table ("click anywhere or press [esc] to exit" under the slip; hidden on touch screens): the words fade, the slip goes back between the wings, and they snap shut with a tiny bounce (no crumbs). Focus goes back to the cookie
 - The "contact" link at the top, About's "say hi", and `/contact` open it at once (the button already a cookie, no animation), and it closes the same way
 - With "reduce motion": no pop, wiggle, crack, or crumbs; things fade
-- Tweak by eye in `cookie-geometry.js`: where it sits (`spot`, `size`), where the slip is tucked (`slip.shift`, `slip.tilt`), how far the wings open (`crack`), where the slip rises to and how big (`reveal`), and the crumbs (`crumbs.shift`, `pop`). The fortune text is in `Cafe.astro` (`#fortune`); the email and LinkedIn are placeholders in `src/data/contact.js`. It uses the handwritten font (Tempting, once its file is added)
+- Tweak by eye in `cookie-geometry.js`: where it sits (`spot`, `size`), where the slip is tucked (`slip.shift`, `slip.tilt`), how far the wings open (`crack`), where the slip rises to and how big (`reveal`), and the crumbs (`crumbs.shift`, `pop`). The fortune text is in `Cafe.astro` (`#fortune`); the email and LinkedIn are placeholders in `src/data/site.js`. It uses the handwritten font (Tempting, once its file is added)
 - It all stays inside the 1440×900 table, so it scales with it. On a phone that makes the fortune's text small
 
 **Page colors**
@@ -186,13 +187,13 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 
 **Postcard (the first thing you see)**
 - At / the screen dims and a big postcard pops up over the table, landing slightly tilted. (Opened at a page's address, /about and so on, it doesn't.)
-- The note side: "greetings from you, 食飯!", then a small gray line under it: "(if you want to cut to the chase, click here to flip me over)". "click here" (red, wavy underline) flips the card. Then the letter from steph (edit it in `Postcard.astro`), signed "made with love, stephanie". The letter scrolls in its own box while the title and the shortcut line stay put; its edges fade while there's more to read above or below, and a "keep reading ↓" shows until you reach the end (`updateLetter()` in `info.js`). On the right, the address side: the red 飽 stamp, a HONG KONG 2026 postmark, and the "to:" lines. (On phones the address side goes under the letter, without the postmark)
+- The note side: "greetings from you, 食飯!", then a small gray line under it: "(if you want to cut to the chase, click here to flip me over)". "click here" (red, wavy underline) flips the card. Then the letter from steph (edit it in `Postcard.astro`), signed "made with love, stephanie". The letter scrolls in its own box while the title and the shortcut line stay put; its edges fade while there's more to read above or below, and a "keep reading ↓" shows until you reach the end (`updateLetter()` in `info.js`). On the right, the address side: a "sent by" block in the middle, centered: a small SENT BY label, your name signed in the script font, the route "dfw → rdu → hkg → aus → ??" with "aus" darker (you are here; easter egg: click the "??" and it says "nyc?", click again for "??", no hint on purpose, in `info.js`), and four green links with dashed underlines, two to a row: linkedin ↗ github ↗ / resume ↗ email ↗, read from `src/data/site.js` (the first three open in a new tab, email is a mailto). A round red egg tart stamp top right with red wavy cancellation lines trailing off from under it (recolored to the "click here" red, #b03a26, from the pink originals in `art/postcard-stamps-svg/`). At the bottom, a handwritten p.s., aligned right and tilted (Gaegu): "p.s. in a hurry but hungry for more? close this and use the top bar to jump around.", and the "to:" lines. (On phones the address side goes under the letter; the stamps get smaller)
 - "click here" flips the card over (a 3D turn; a fade with "reduce motion") to the menu side, and focus moves to it (a heading only screen readers hear: "the menu: how to eat here"). "flip back to the note" turns it back
 - The menu side: a big red 餐牌 ("menu") seal and "you, 食飯!", then five courses, not four (4 sounds like "death" in Chinese). Each is the course in red capitals (TO START, FIRST COURSE, DRINK PAIRING, DESSERT, TO FINISH), a dotted line, the dish on the right, then what it opens in bold and how to eat it: this menu (the tutorial: the little menu on the table brings it back), wonton noodles (about me), HK milk tea (projects), fortune cookie (contact: the "done eating? 飽啦" button under the table), the check (résumé). Then "add-ons (just for fun)": the pineapple bun, the tea egg, and the mochi. Then "flip back to the note" and "let's eat! 食飯啦"
 - "let's eat!", the ✕, Esc, or a click outside: it drops back down and the table is yours. Focus goes to the table the first time, then back to whatever opened it
 - Later: the "i" brings it back on the note side; the little menu drawn in the table's bottom right (`art/menu/menu-closed.svg`) brings it back on the menu side. The little menu lifts with a soft shadow on hover or focus
 - On phones each side is one column and scrolls
-- Fonts: the note is typed, in IBM Plex Mono (the shortcut line, the letter, the sign-off, the "to:" lines, "keep reading"), except its title, in the script font. The menu side: Caveat Brush (the hand font) and Inter. Noto Sans TC for the Chinese
+- Fonts: the note is typed, in IBM Plex Mono (the shortcut line, the letter, the sign-off, the "to:" lines, "keep reading"), except its title and your name, in the script font, and the p.s. on the address side, in Gaegu. The menu side: Caveat Brush (the hand font) and Inter. Noto Sans TC for the Chinese
 
 **Works for everyone**
 - Every clickable thing is a real button with a name for screen readers, so Tab, Enter, and Space work
@@ -222,5 +223,6 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - [ ] Fill in "[X, Y and Z]" in About me
 - [ ] Add projects to `src/data/projects.json`
 - [ ] Add the resume PDF at `public/resume.pdf` (the "take your receipt" link and the fortune point there)
-- [ ] Put your real email and LinkedIn in `src/data/contact.js` (placeholders now)
+- [ ] Put your real LinkedIn, GitHub, and email in `src/data/site.js` (placeholders now)
+- [ ] Postcard easter egg: once "??" has turned into "nyc?", hovering it shows a tiny, subtle note (something like "my dream loc")
 - [ ] Make it work on phones. On a narrow screen the whole table shrinks to about a quarter of its size, so the spoon and cup are tiny tap targets.

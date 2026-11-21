@@ -6,7 +6,7 @@
 //   the note:  "greetings from you, 食飯!", then small, "(if you want to
 //              cut to the chase, click here to flip me over)": "click here"
 //              flips it over. Then a letter from the chef (it scrolls), and
-//              the address side: the stamp, the postmark, who it's to
+//              the address side: the stamps, who it's to
 //   the menu:  five courses (not four: 4 sounds like "death" in Chinese),
 //              each "TO START ........ dish", then what it opens and how
 //              to eat it; then a few add-ons, and "let's eat! 食飯啦"
@@ -18,6 +18,9 @@
 import '@fontsource/caveat-brush/400.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/gaegu/400.css'; // the p.s.
+import { site } from '../data/site.js';
 import '@fontsource/noto-sans-tc/400.css';
 
 // The courses, in order. `course` is the red label (TO START…), `dish` the
@@ -115,7 +118,7 @@ const addOns = [
                 night markets trying all the street food i could.
               </p>
               <p>
-                thus, i present you sik faan. it’s a play on words: “you” is my last
+                thus, i present you, sik faan. it’s a play on words: “you” is my last
                 name, and <span lang="zh-Hant">食飯</span> (sik faan) is how you say
                 “let’s eat” in cantonese. think of it as a love letter to hong
                 kong’s cha chaan tengs, to food from all walks of life, and a little
@@ -127,15 +130,40 @@ const addOns = [
             <p class="postcard-more" aria-hidden="true">keep reading ↓</p>
           </div>
         </div>
-        <!-- The address side: stamp, postmark, and who it's to. -->
-        <div class="postcard-address" aria-hidden="true">
-          <div class="postcard-stamp"><span lang="zh-Hant">飽</span><small>HK $2</small></div>
-          <div class="postcard-postmark">HONG KONG<br /><b>2026</b><br />· 食飯 ·</div>
-          <p class="postcard-lines" aria-hidden="true">
-            <span>to: you</span>
-            <span>a little café table</span>
-            <span>somewhere on the internet</span>
-          </p>
+        <!-- The address side: who sent it (with links), the stamp, and a
+             handwritten p.s. -->
+        <div class="postcard-address">
+          <!-- Sent by: in the middle, centered. The links come from
+               src/data/site.js. -->
+          <div class="postcard-from">
+            <p class="postcard-label">sent by</p>
+            <p class="postcard-name">{site.name}</p>
+            <!-- the return address: everywhere so far, "aus" = now. The "??"
+                 is an easter egg: click it and it says "nyc?" (info.js). No
+                 hint on purpose. -->
+            <p class="postcard-return">
+              dfw → rdu → hkg → <b>aus</b> → <button class="postcard-next" type="button">??</button>
+            </p>
+            <ul class="postcard-links">
+              <li>
+                <a href={site.links.linkedin} target="_blank" rel="noopener">linkedin <span aria-hidden="true">↗</span></a>
+                <a href={site.links.github} target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
+              </li>
+              <li>
+                <a href={site.links.resume} target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
+                <a href={`mailto:${site.links.email}`}>email <span aria-hidden="true">↗</span></a>
+              </li>
+            </ul>
+          </div>
+          <!-- The postage (hand-drawn, in public/art/postcard/): a round egg
+               tart stamp in the corner, with wavy cancellation lines trailing
+               off from under it. -->
+          <div class="postcard-stamps" aria-hidden="true">
+            <img class="stamp-squiggles" src="/art/postcard/postmark-squiggles.svg" width="150" height="62" alt="" aria-hidden="true" />
+            <img class="stamp-egg-tart" src="/art/postcard/stamp-egg-tart.svg" width="402" height="413" alt="" aria-hidden="true" />
+          </div>
+          <!-- A handwritten p.s., scribbled in at the bottom -->
+          <p class="postcard-ps">p.s. in a hurry but hungry for more? close this and use the top bar to jump around.</p>
         </div>
       </section>
 
@@ -416,68 +444,130 @@ const addOns = [
     font: 400 15px/1.5 var(--font-mono);
   }
 
-  /* The address side: the stamp, and three ruled lines. */
+  /* The address side: from (top left), the stamp (top right), and to. */
   .postcard-address {
     position: relative;
     padding: 0 30px;
   }
-  .postcard-stamp {
+  /* The postage, top right, as one unit (so it moves and scales together).
+     18px from the card's top and right edges (the note has 34px padding up
+     top). The egg tart in the corner; the squiggles from under it, trailing
+     off to the left. */
+  .postcard-stamps {
     position: absolute;
+    top: -16px;
+    right: 18px;
+    width: 200px;
+    height: 112px;
+  }
+  .postcard-stamps img {
+    position: absolute;
+    display: block;
+    height: auto;
+  }
+  .stamp-egg-tart {
     top: 0;
-    right: 30px;
-    width: 76px;
-    height: 92px;
-    display: grid;
-    place-content: center;
-    gap: 2px;
-    text-align: center;
-    background: var(--red);
-    color: var(--cream);
-    border: 3px dotted var(--cream);
-    outline: 2px solid var(--red); /* the perforated edge */
-    rotate: 4deg;
+    right: 0;
+    width: 106px;
+    rotate: -10deg;
+    z-index: 1;
   }
-  .postcard-stamp [lang='zh-Hant'] {
-    font-size: 36px;
-    line-height: 1;
-    color: var(--yellow);
+  .stamp-squiggles {
+    top: 24px; /* centered on the egg tart, a little high */
+    right: 68px; /* the right end tucked under the egg tart */
+    width: 126px;
+    opacity: 0.85;
   }
-  .postcard-stamp small {
-    font: 700 11px/1 var(--font-sans);
-    letter-spacing: 0.08em;
-  }
-  .postcard-postmark {
+  /* Sent by: in the middle of this half (a little above center),
+     centered. */
+  .postcard-from {
     position: absolute;
-    top: 54px;
-    right: 98px; /* just catching the stamp's corner, like a real postmark */
-    width: 88px;
-    height: 88px;
-    display: grid;
-    place-content: center;
-    border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
-    border-radius: 50%;
-    font: 600 10px/1.25 var(--font-sans);
-    letter-spacing: 0.1em;
+    top: 46%;
+    left: 30px;
+    right: 30px;
+    translate: 0 -50%;
     text-align: center;
-    color: color-mix(in srgb, var(--ink) 55%, transparent);
-    rotate: -14deg;
   }
-  .postcard-postmark b {
-    font-size: 15px;
+  .postcard-label {
+    margin: 0 0 4px;
+    font: 400 10px/1.2 var(--font-mono);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #8a8377;
   }
-  .postcard-lines {
+  /* Signed, in the same script as "greetings from" */
+  .postcard-name {
+    margin: 0;
+    font: 400 32px/1.1 var(--font-script);
+    color: #2b2622;
+  }
+  .postcard-return {
+    margin: 0;
+    font: 400 11.5px/1.45 var(--font-mono);
+    color: var(--pc-gray);
+  }
+  .postcard-return b {
+    font-weight: 600;
+    color: #2b2622; /* you are here */
+  }
+  /* The easter egg: looks exactly like the text around it */
+  .postcard-next {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: default;
+  }
+  .postcard-next:focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: 2px;
+  }
+  /* The links, two to a row */
+  .postcard-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 400 12.5px/1.6 var(--font-mono);
+  }
+  .postcard-links li {
+    display: flex;
+    gap: 10px;
+  }
+  .postcard-links a {
+    color: var(--green);
+    text-decoration: underline dashed var(--green) 1px;
+    text-underline-offset: 3px;
+  }
+  .postcard-links a:hover {
+    text-decoration-style: solid;
+  }
+  .postcard-links a:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* Centered rows (after the rules above, so this line height wins) */
+  .postcard-return,
+  .postcard-links li {
+    line-height: 26px;
+  }
+  .postcard-links li {
+    justify-content: center;
+  }
+  /* The p.s., at the bottom */
+  .postcard-ps {
     position: absolute;
     left: 30px;
     right: 30px;
-    bottom: 14px;
+    bottom: 28px;
     margin: 0;
-    display: grid;
-    gap: 10px;
-    font: 400 15px/1.3 var(--font-mono);
-  }
-  .postcard-lines span {
-    border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
-    padding: 0 2px 2px;
+    font: 400 18px/1.2 'Gaegu', var(--font-hand, cursive);
+    color: #2b2622;
+    text-align: right;
+    rotate: -3deg;
+    transform-origin: right center;
   }
 
   /* ── The menu side: the seal and name, then the courses ── */
@@ -763,25 +853,26 @@ const addOns = [
     .postcard-title {
       font-size: 32px;
     }
+    /* The postage (at 75%) on top, then sent by, centered, then the
+       p.s., in the flow */
     .postcard-address {
-      height: 116px;
+      padding: 14px 22px 0;
     }
-    .postcard-postmark {
-      display: none;
+    .postcard-stamps {
+      top: 6px;
+      right: 18px;
+      transform: scale(0.75);
+      transform-origin: top right;
     }
-    .postcard-stamp {
-      top: 14px;
-      width: 56px;
-      height: 68px;
+    .postcard-from {
+      position: static;
+      translate: none;
+      padding-top: 70px; /* clear of the stamp */
     }
-    .postcard-stamp [lang='zh-Hant'] {
-      font-size: 28px;
-    }
-    .postcard-lines {
-      right: 110px;
-      bottom: 4px;
-      gap: 4px;
-      font-size: 13px;
+    .postcard-ps {
+      position: static;
+      margin: 14px 0 6px;
+      font-size: 16px;
     }
     .postcard-menu {
       display: block;

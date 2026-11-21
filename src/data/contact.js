@@ -1,7 +1,9 @@
 // ── Contact details (on the card in the thank-you bag) ─────────
-// Placeholders: put your real email and LinkedIn address here.
+// These come from src/data/site.js: update your links there.
+import { site } from './site.js';
+
 export const contact = {
-  email: 'hello@example.com',
-  linkedin: 'https://www.linkedin.com/in/your-name',
-  resume: '/resume.pdf',
+  email: site.links.email,
+  linkedin: site.links.linkedin,
+  resume: site.links.resume,
 };

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="62" viewBox="0 0 150 62">
+<defs><filter id="pen" x="-5%" y="-20%" width="110%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="9" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.85" result="m"/>
+<feComposite in="d" in2="m" operator="in"/></filter></defs>
+<g filter="url(#pen)" fill="none" stroke="#CB6580" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-4 75 29)"><path d="M3.2 14.0 Q11.0 8.4 20.1 14.1 Q26.5 21.7 33.5 12.1 Q41.8 6.5 46.9 13.7 Q56.0 20.0 60.7 14.5 Q66.6 7.5 77.1 15.9 Q84.3 22.5 95.3 12.6 Q103.1 3.7 110.1 12.7 Q116.3 19.6 127.0 14.2 Q133.3 8.0 140.3 14.7" stroke-width="2.1" stroke-dasharray="68 7 400"/><path d="M3.6 30.0 Q9.7 21.2 17.7 28.3 Q26.2 35.1 33.7 29.8 Q39.6 22.2 47.1 28.7 Q54.3 35.8 65.7 31.8 Q73.1 23.0 82.1 31.3 Q87.4 38.8 97.2 31.2 Q101.8 24.7 110.7 30.8 Q120.3 37.4 128.1 30.3 Q135.2 21.8 143.8 31.5" stroke-width="2.6"/><path d="M3.6 46.0 Q12.7 39.8 19.5 45.1 Q25.5 54.5 34.9 46.0 Q42.3 39.5 50.3 44.5 Q59.4 53.0 66.6 47.9 Q72.5 41.7 81.9 44.3 Q88.8 49.6 98.8 47.3 Q106.7 41.4 113.5 46.1 Q123.2 52.0 128.5 47.4 Q138.8 38.9 145.4 45.8" stroke-width="2.6" stroke-dasharray="71 8 400"/></g></svg>

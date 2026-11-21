@@ -149,6 +149,13 @@ dialog.addEventListener('close', () => {
 });
 trapTab(dialog);
 
+// The easter egg in the return address: "??" → "nyc?" (and back).
+const next = dialog.querySelector('.postcard-next');
+next.addEventListener('click', () => {
+  next.textContent = next.textContent === '??' ? 'nyc?' : '??';
+  if (!reduceMotion.matches) gsap.fromTo(next, { opacity: 0, y: -3 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' });
+});
+
 // First thing at / : the postcard, on its note side. (Opened at another
 // page's address, /about and so on, that page shows instead.)
 if (document.body.dataset.page === 'table') open('note', stage);
