@@ -1,0 +1,1098 @@
+---
+// ── Projects: the "drink menu" ─────────────────────────────────
+// The page the milk tea opens. The table's checkered tiles, with a cream
+// surface on them (a wobbly green border), and on that:
+//   • the menu card, a little crooked: one stamp per project (its drink
+//     doodle in a colored double ring), empty dashed circles for the ones
+//     to come, and always last, a mug with a "?" ("concoct something with me?" → contact)
+//   • click a drink: a torn scrap of paper drops in next to the card, a
+//     taste of the project (name, headline, a sentence or two)
+//   • "open ⤢" on the scrap: it grows into one big sheet, the full recipe
+//     (ingredients, method, serves), with ← → to the other drinks
+// More than 7 projects: a second card sits behind the first ("flip the
+// menu"), and so on. The menu always fits on one screen: everything under
+// the heading is scaled down to fit the window (projects-menu.js). On
+// narrower windows the scrap pops up over the card instead of beside it.
+//
+// The projects come from src/data/projects.json (checked and sorted in
+// projects.ts). It's a <dialog class="panel"> like the other pages, so
+// zoom-panel.js opens and closes it (the ✕, or Esc). projects-menu.js
+// does everything inside it.
+import { projects } from '../data/projects';
+import '@fontsource/caveat-brush/400.css';
+
+// The line under "you, 食飯!" on the card.
+const MY_LINE = 'drink menu | click on one to learn more about it';
+
+const PER_CARD = 7; // drinks per card; the 8th slot is always the "?" mug
+const two = (n: number) => String(n).padStart(2, '0');
+const tags = (list: string[]) => list.map((tag) => `#${tag}`).join(' ');
+
+// The cards: 7 drinks each. No projects: one card, all empty.
+const cards: (typeof projects)[] = [];
+for (let i = 0; i < projects.length; i += PER_CARD) cards.push(projects.slice(i, i + PER_CARD));
+if (cards.length === 0) cards.push([]);
+
+// Each stamp is pressed on a little crooked, alternating sides.
+const TILTS = [-12, 8, -4, 10, -7, 5, -10, 6];
+
+// A torn bottom edge, as a clip-path: jagged points along the bottom, the
+// same every build (a fixed seed).
+function tornEdge(seed: number, teeth: number, depth: number) {
+  let s = seed;
+  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const points = ['0 0', '100% 0'];
+  for (let i = 0; i <= teeth; i++) {
+    const x = 100 - (i / teeth) * 100;
+    const y = i % 2 ? depth * (0.55 + 0.45 * rand()) : depth * (0.05 + 0.3 * rand());
+    points.push(`${x.toFixed(2)}% calc(100% - ${y.toFixed(1)}px)`);
+  }
+  return `polygon(${points.join(', ')})`;
+}
+const scrapEdge = tornEdge(11, 24, 13);
+const sheetEdge = tornEdge(29, 64, 15);
+
+const MYSTERY_MUG = '/art/drinks/mystery-mug.svg';
+const external = (url: string) => /^https?:\/\//.test(url);
+---
+
+<dialog id="projects" class="panel pj" aria-labelledby="projects-eyebrow projects-title">
+  <!-- The filters: a wobble for the surface's border, and ink texture for
+       the stamps -->
+  <svg class="pj-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="pj-wobble" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="8" result="noise"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+    <filter id="pj-ink" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="grain"></feTurbulence>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 3.7" result="holes"></feColorMatrix>
+      <feComposite in="SourceGraphic" in2="holes" operator="in" result="speckled"></feComposite>
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="1" seed="2" result="warp"></feTurbulence>
+      <feDisplacementMap in="speckled" in2="warp" scale="2.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
+
+  <div class="pj-surface">
+    <div class="pj-paper" aria-hidden="true"></div>
+
+    <div class="panel-close-row">
+      <span class="panel-close-hint">click to close or press <kbd>esc</kbd></span>
+      <button class="panel-close" type="button" aria-label="Close Projects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+      </button>
+    </div>
+
+    <!-- ── The menu: the heading, the card, and the scrap ── -->
+    <div class="pj-menu">
+      <hgroup class="pj-heading">
+        <p class="pj-eyebrow" id="projects-eyebrow">what’s been brewing?</p>
+        <h2 class="pj-title" id="projects-title" tabindex="-1">projects</h2>
+      </hgroup>
+
+      <!-- Everything under the heading, scaled down to fit the window so the
+           menu never scrolls (projects-menu.js sets --fit) -->
+      <div class="pj-stage">
+      <div class="pj-main">
+        <div class="pj-card-col">
+          <div class="pj-cards">
+            {
+              cards.map((drinks, c) => {
+                const last = c === cards.length - 1;
+                const empties = PER_CARD - drinks.length;
+                return (
+                  <div
+                    class:list={['pj-card-holder', { 'is-front': c === 0 }]}
+                    inert={c !== 0}
+                    style={`z-index: ${cards.length - c}`}
+                  >
+                  <section
+                    class="pj-card"
+                    aria-label={cards.length > 1 ? `drink menu, page ${c + 1} of ${cards.length}` : 'drink menu'}
+                  >
+                    <p class="pj-card-top">
+                      <span class="pj-hello">
+                        you, <span lang="zh-Hant">食飯!</span>
+                      </span>
+                    </p>
+                    <p class="pj-line">{MY_LINE}</p>
+                    <ul class="pj-slots" role="list">
+                      {drinks.map((project, i) => (
+                        <li class="pj-slot">
+                          <button
+                            type="button"
+                            class="pj-drink"
+                            data-id={project.id}
+                            aria-pressed="false"
+                            aria-controls="pj-preview"
+                          >
+                            <span class="pj-stamp" style={`--ring: ${project.ringColor}; --tilt: ${TILTS[i % TILTS.length]}deg`}>
+                              <span class="pj-press">
+                                <span class="pj-stamp-ring" />
+                                <img src={project.doodle} alt="" width="60" height="60" />
+                                <span class="pj-stamp-no" aria-hidden="true">
+                                  {two(project.order)}
+                                </span>
+                              </span>
+                            </span>
+                            <span class="pj-slot-name">{project.name}</span>
+                          </button>
+                        </li>
+                      ))}
+                      {last &&
+                        Array.from({ length: empties }, (_, e) => (
+                          <li class="pj-slot pj-slot-empty" aria-hidden={e === 0 ? undefined : 'true'}>
+                            <span class="pj-stamp" style={`--tilt: ${TILTS[(drinks.length + e) % TILTS.length]}deg`}>
+                              <span class="pj-press" />
+                            </span>
+                            {e === 0 && <span class="pj-slot-name">in the works…</span>}
+                          </li>
+                        ))}
+                      <li class="pj-slot pj-slot-idea">
+                        <a class="pj-drink" href="/contact" data-go="contact">
+                          <span class="pj-stamp" style="--tilt: 7deg">
+                            <span class="pj-press">
+                              <img src={MYSTERY_MUG} alt="" width="64" height="64" />
+                            </span>
+                          </span>
+                          <span class="pj-slot-name">
+                            concoct something with me?<span class="sr-only"> say hi</span>
+                          </span>
+                        </a>
+                      </li>
+                    </ul>
+                  </section>
+                  </div>
+                );
+              })
+            }
+          </div>
+          {
+            cards.length > 1 && (
+              <button type="button" class="pj-flip">
+                <span aria-hidden="true">↻</span> flip the menu{' '}
+                <span class="pj-flip-page">
+                  (page 1 of {cards.length})
+                </span>
+              </button>
+            )
+          }
+        </div>
+
+        <!-- A hand-drawn arrow from the card to the scrap -->
+        <svg class="pj-arrow" viewBox="0 0 90 64" aria-hidden="true">
+          <path d="M6 44C18 14 46 6 78 26"></path>
+          <path d="M63 23.5 79 27 74.5 11.5"></path>
+        </svg>
+
+        <!-- The scrap: a taste of the drink you clicked -->
+        <div class="pj-preview" id="pj-preview" aria-live="polite">
+          <div class="pj-scrap" hidden>
+            <span class="pj-tape pj-tape-top" aria-hidden="true"></span>
+            <div class="pj-scrap-paper" style={`--torn: ${scrapEdge}`}>
+              {
+                projects.map((project) => (
+                  <article class="pj-taste" data-taste={project.id} aria-labelledby={`taste-${project.id}`} hidden>
+                    <div class="pj-taste-head">
+                      <img src={project.doodle} alt="" width="74" height="74" />
+                      <div>
+                        <p class="pj-meta">
+                          no. {two(project.order)} · <span class="pj-tags">{tags(project.tags)}</span>
+                          {project.status === 'brewing' && <span class="pj-brewing"> · still brewing</span>}
+                        </p>
+                        <h3 class="pj-taste-name" id={`taste-${project.id}`} tabindex="-1">
+                          {project.name}
+                        </h3>
+                      </div>
+                    </div>
+                    <p class="pj-taste-headline">{project.headline}</p>
+                    <p class="pj-taste-desc">{project.description}</p>
+                  </article>
+                ))
+              }
+              <div class="pj-taste-actions">
+                <button type="button" class="pj-open">
+                  open<span class="sr-only"> the recipe</span>
+                  <svg class="pj-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"></path></svg>
+                </button>
+                <button type="button" class="pj-shut">
+                  close<span class="sr-only"> this preview</span> <span aria-hidden="true">✕</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- ── The full recipe: one big sheet over the menu ── -->
+    <div class="pj-sheet-wrap" hidden>
+      <span class="pj-tape pj-tape-l" aria-hidden="true"></span>
+      <span class="pj-tape pj-tape-r" aria-hidden="true"></span>
+      <div class="pj-sheet" style={`--torn: ${sheetEdge}`}>
+        <div class="pj-sheet-inner">
+          <div class="pj-sheet-bar">
+            <button type="button" class="pj-back">
+              <svg class="pj-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.5h4v-4M6.5 6.5 2 2M13.5 9.5h-4v4M9.5 9.5 14 14"></path></svg>
+              back to the drink menu
+            </button>
+            <p class="pj-count">recipe <span class="pj-count-n">1</span> of {projects.length}</p>
+          </div>
+          {
+            projects.map((project, i) => {
+              const prev = projects[i - 1];
+              const next = projects[i + 1];
+              return (
+                <article class="pj-recipe" data-recipe={project.id} aria-labelledby={`recipe-${project.id}`} hidden>
+                  <div class="pj-recipe-cols">
+                    <div class="pj-recipe-main">
+                      <p class="pj-kicker">no. {two(project.order)} · drink menu</p>
+                      <h3 class="pj-recipe-name" id={`recipe-${project.id}`} tabindex="-1">
+                        {project.name}
+                      </h3>
+                      <p class="pj-tags">
+                        {tags(project.tags)}
+                        {project.status === 'brewing' && <span class="pj-brewing"> · still brewing</span>}
+                      </p>
+                      <div class="pj-recipe-pics">
+                        <img class="pj-recipe-doodle" src={project.doodle} alt="" width="180" height="180" />
+                        {project.image ? (
+                          <img class="pj-recipe-image" src={project.image} alt={project.imageAlt} loading="lazy" />
+                        ) : (
+                          <div class="pj-recipe-photo" aria-hidden="true">
+                            a picture’s coming
+                          </div>
+                        )}
+                      </div>
+                      <p class="pj-recipe-headline">{project.headline}</p>
+                      <p class="pj-recipe-desc">{project.description}</p>
+                    </div>
+                    <div class="pj-recipe-side">
+                      <h4>ingredients</h4>
+                      <ul>
+                        {project.ingredients.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                      <h4>method</h4>
+                      <ol>
+                        {project.method.map((step) => (
+                          <li>{step}</li>
+                        ))}
+                      </ol>
+                      <h4>serves</h4>
+                      <p>{project.serves}</p>
+                    </div>
+                  </div>
+                  <nav class="pj-recipe-foot" aria-label="more recipes">
+                    {prev ? (
+                      <button type="button" class="pj-step pj-step-prev" data-step={prev.id} data-dir="-1">
+                        <span aria-hidden="true">←</span> {prev.name}
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {project.writeup ? (
+                      <a
+                        class="pj-writeup"
+                        href={project.writeup}
+                        target={external(project.writeup) ? '_blank' : undefined}
+                        rel={external(project.writeup) ? 'noopener' : undefined}
+                      >
+                        full write-up <span aria-hidden="true">↗</span>
+                      </a>
+                    ) : (
+                      <span />
+                    )}
+                    {next ? (
+                      <button type="button" class="pj-step pj-step-next" data-step={next.id} data-dir="1">
+                        {next.name} <span aria-hidden="true">→</span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                  </nav>
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* ── Colors and type ── */
+  .pj {
+    --pj-green: #2e6b4f;
+    /* Off-white on off-white: a warm cream surface, a lighter card on it.
+       The words right on the surface are green, with near-black capitals. */
+    --pj-surface: #f0e8d9;
+    --pj-border: var(--pj-green);
+    --pj-on-surface: var(--pj-green); /* the close row, the arrow (5.2:1) */
+    --pj-eyebrow: var(--pj-ink); /* "WHAT'S BEEN BREWING?" (13:1) */
+    --pj-title: var(--pj-green); /* "projects" */
+    --pj-card: #fbf7ed;
+    --pj-scrap: #fffcf4;
+    --pj-ink: #2a2418;
+    --pj-red: #b03a26; /* 5.6:1 on the card */
+    --pj-muted: #5d574b; /* 6.7:1 on the card, 5.9:1 on the surface */
+    --pj-yellow: #f4d35e;
+    --pj-tape: rgb(244 211 94 / 0.62);
+    --pj-hand: 'Caveat Brush', 'Noto Sans TC', 'PingFang TC', 'Comic Sans MS', cursive;
+    --panel-ui: var(--pj-on-surface);
+    --pj-gap: clamp(10px, 2.2vw, 28px); /* the tiles showing around the surface */
+    /* The table's checkered tiles */
+    background-color: var(--tile-cream);
+    background-image: var(--tile-pattern);
+    background-size: var(--tile-size) var(--tile-size);
+    overflow: hidden;
+    color: var(--pj-ink);
+    font-family: var(--font-sans);
+  }
+  .pj [hidden] {
+    display: none !important;
+  }
+  .pj-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* ── The surface: cream, with a wobbly green border ── */
+  .pj-surface {
+    position: absolute;
+    inset: var(--pj-gap);
+  }
+  .pj-paper {
+    position: absolute;
+    inset: 0;
+    background: var(--pj-surface);
+    border: 4px solid var(--pj-border);
+    border-radius: 14px;
+    filter: url(#pj-wobble);
+  }
+  .pj .panel-close-row {
+    top: 12px;
+    right: 14px;
+    z-index: 4;
+  }
+
+  /* ── The menu (scrolls inside the surface) ── */
+  .pj-menu {
+    position: absolute;
+    inset: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* it fits instead (see .pj-stage) */
+    padding: clamp(16px, 2.6vw, 34px) clamp(16px, 3.6vw, 52px) clamp(12px, 2vw, 24px);
+    box-sizing: border-box;
+  }
+  .pj-heading {
+    margin: 0;
+  }
+  /* The heading, like the other pages: "DRINK MENU" in small Inter
+     capitals, then "projects" big in the script font */
+  .pj-eyebrow {
+    margin: 0;
+    font: 700 15px/1.2 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pj-eyebrow);
+  }
+  .pj-title {
+    margin: 2px 0 0;
+    font: 400 clamp(3.5rem, 7vw, 5.5rem) / 1.05 var(--font-script);
+    color: var(--pj-title);
+  }
+  @media (max-height: 640px) {
+    .pj-title {
+      font-size: 3rem;
+    }
+  }
+  /* Short and wide (a phone on its side): the heading goes beside the
+     menu, not above it, so the menu gets the whole height */
+  @media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+    .pj-menu {
+      flex-direction: row;
+      gap: 12px;
+    }
+    .pj-stage {
+      margin-top: 0;
+    }
+  }
+
+  /* Everything under the heading: laid out at full size, then scaled down
+     (--fit) until it fits the space that's left */
+  .pj-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-top: 4px;
+  }
+  .pj-title:focus {
+    outline: none; /* it gets focus so screen readers start here */
+  }
+
+  .pj-main {
+    --stamp: 104px;
+    --slot-gap: 76px;
+    --card-pad: 54px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: grid;
+    grid-template-columns: max-content 84px 440px;
+    align-items: start;
+    padding: 12px 24px 8px; /* room for the tilts and shadows */
+    /* --shift: how far right of center, to center the card alone */
+    transform: translateX(calc(-50% + var(--shift, 0px) * var(--fit, 1))) scale(var(--fit, 1));
+    transform-origin: 50% 0;
+  }
+  /* Side by side (wide screens): with no drink picked, the card sits in the
+     middle; picking one slides it left to make room for the scrap. (The
+     arrow is drawn exactly while the scrap is out.) */
+  @media (min-width: 1180px) {
+    .pj-main {
+      --shift: calc((84px + 440px) / 2); /* half of arrow + scrap columns */
+    }
+    .pj-main:has(.pj-arrow.is-on) {
+      --shift: 0px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pj-main {
+        transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+      }
+    }
+  }
+
+  /* ── The card ── */
+  .pj-card-col {
+    padding: 12px 0 0;
+  }
+  .pj-cards {
+    display: grid;
+  }
+  .pj-card-holder {
+    grid-area: 1 / 1;
+  }
+  .pj-card {
+    width: calc(4 * var(--stamp) + 3 * var(--slot-gap) + 2 * var(--card-pad));
+    box-sizing: border-box;
+    padding: 30px var(--card-pad) 36px;
+    background: var(--pj-card);
+    border: 2.5px solid var(--pj-ink);
+    border-radius: 26px;
+    box-shadow:
+      7px 9px 0 rgb(42 36 24 / 0.13),
+      0 22px 34px -18px rgb(42 36 24 / 0.35);
+    rotate: -2.5deg;
+  }
+  /* A card behind (more than 7 drinks): peeking out, turned the other way */
+  .pj-card-holder:not(.is-front) .pj-card {
+    translate: 18px 16px;
+    rotate: 1.4deg;
+    box-shadow: 4px 6px 0 rgb(42 36 24 / 0.1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pj-card {
+      transition: translate 0.3s ease, rotate 0.3s ease;
+    }
+  }
+  .pj-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+  }
+  .pj-hello {
+    font: 400 32px/1 var(--pj-hand);
+    color: var(--pj-red);
+  }
+  .pj-line {
+    margin: 10px 0 24px;
+    padding-bottom: 18px;
+    border-bottom: 2px dashed rgb(42 36 24 / 0.2);
+    font: 400 24px/1.2 var(--pj-hand);
+    color: var(--pj-ink);
+  }
+  .pj-slots {
+    display: grid;
+    grid-template-columns: repeat(4, var(--stamp));
+    gap: 22px var(--slot-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pj-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .pj-drink {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: calc(var(--stamp) + var(--slot-gap) - 6px);
+    padding: 4px 0 6px;
+    border: 0;
+    border-radius: 18px;
+    background: none;
+    color: inherit;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pj-drink:focus-visible {
+    outline: 3px solid var(--pj-green);
+    outline-offset: 2px;
+  }
+
+  /* A stamp: a double ring in the drink's color, its doodle, its number */
+  .pj-stamp {
+    position: relative;
+    width: var(--stamp);
+    height: var(--stamp);
+    flex: none;
+    border-radius: 50%;
+    rotate: var(--tilt, 0deg);
+  }
+  /* (what gets pressed on when the page opens) */
+  .pj-press {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border-radius: 50%;
+  }
+  .pj-stamp-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--ring);
+    background: color-mix(in srgb, var(--ring) 7%, var(--pj-card));
+    box-shadow:
+      inset 0 0 0 4px var(--pj-card),
+      inset 0 0 0 5.5px var(--ring);
+    filter: url(#pj-ink);
+  }
+  .pj-press img {
+    position: relative;
+    grid-area: 1 / 1;
+    width: 58%;
+    height: auto;
+    margin-top: -12%;
+  }
+  .pj-stamp-no {
+    position: absolute;
+    bottom: 13%;
+    font: 800 calc(var(--stamp) * 0.125) / 1 var(--font-sans);
+    letter-spacing: 0.06em;
+    color: var(--ring);
+    filter: url(#pj-ink);
+  }
+  .pj-slot-name {
+    padding: 0 3px;
+    font: 400 22px/1.05 var(--pj-hand);
+    text-align: center;
+    color: var(--pj-ink);
+  }
+  /* The drink on the scrap: a highlighter swipe under its name */
+  .pj-drink[aria-pressed='true'] .pj-slot-name {
+    background: linear-gradient(transparent 55%, rgb(244 211 94 / 0.8) 55% 92%, transparent 92%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pj-stamp {
+      transition: rotate 0.2s ease, scale 0.2s ease;
+    }
+    .pj-drink:hover .pj-stamp,
+    .pj-drink:focus-visible .pj-stamp {
+      rotate: calc(var(--tilt, 0deg) * 0.35);
+      scale: 1.05;
+    }
+  }
+  /* Empty: a dashed grey circle (the first says "in the works…") */
+  .pj-slot-empty {
+    padding-top: 4px;
+  }
+  .pj-slot-empty .pj-press {
+    border: 2.5px dashed #b9b2a4;
+  }
+  .pj-slot-empty .pj-slot-name {
+    font-size: 20px;
+    color: var(--pj-muted);
+  }
+  /* Always last: the "?" mug, on a dashed yellow circle */
+  .pj-slot-idea .pj-press {
+    border: 2.5px dashed #d4a514;
+    background: rgb(244 211 94 / 0.2);
+  }
+  .pj-slot-idea .pj-press img {
+    width: 62%;
+    margin-top: 0;
+  }
+  .pj-slot-idea .pj-slot-name {
+    color: var(--pj-red);
+  }
+
+  /* More than 7: flip to the next card */
+  .pj-flip {
+    display: block;
+    margin: 26px auto 0;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 2px solid var(--pj-ink);
+    border-radius: 999px;
+    background: var(--pj-card);
+    box-shadow: 2px 2px 0 var(--pj-ink);
+    color: var(--pj-ink);
+    font: 600 15px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .pj-flip-page {
+    color: var(--pj-muted);
+    font-weight: 500;
+  }
+  .pj-flip:focus-visible {
+    outline: 3px solid var(--pj-on-surface);
+    outline-offset: 3px;
+  }
+
+  /* ── The arrow, card → scrap ── */
+  .pj-arrow {
+    width: 84px;
+    margin-top: 150px;
+    fill: none;
+    stroke: var(--pj-on-surface);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    opacity: 0;
+  }
+  .pj-arrow.is-on {
+    opacity: 1;
+  }
+
+  /* ── The scrap ── */
+  .pj-preview {
+    position: relative;
+    padding-top: 56px;
+  }
+  .pj-scrap {
+    position: relative;
+    filter: drop-shadow(0 2px 2px rgb(42 36 24 / 0.12)) drop-shadow(0 12px 16px rgb(42 36 24 / 0.2));
+    transform: rotate(2deg);
+  }
+  .pj-tape {
+    position: absolute;
+    z-index: 1;
+    width: 116px;
+    height: 30px;
+    background: var(--pj-tape);
+    clip-path: polygon(3% 0, 97% 0, 100% 22%, 96% 48%, 100% 74%, 97% 100%, 3% 100%, 0 76%, 4% 50%, 0 24%);
+  }
+  .pj-tape-top {
+    top: -14px;
+    left: 50%;
+    margin-left: -58px;
+    rotate: -3deg;
+  }
+  .pj-scrap-paper {
+    padding: 32px 30px 46px;
+    background: var(--pj-scrap);
+    clip-path: var(--torn);
+  }
+  .pj-taste-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pj-taste-head img {
+    flex: none;
+    width: 74px;
+    height: 74px;
+  }
+  .pj-meta,
+  .pj-kicker {
+    margin: 0;
+    font: 600 13px/1.3 var(--font-sans);
+    letter-spacing: 0.06em;
+    color: var(--pj-muted);
+  }
+  .pj-tags {
+    color: var(--pj-green); /* 6.2:1 on paper */
+  }
+  .pj-brewing {
+    color: var(--pj-red);
+  }
+  .pj-taste-name {
+    margin: 4px 0 0;
+    font: 400 42px/1 var(--pj-hand);
+    color: var(--pj-ink);
+  }
+  .pj-taste-name:focus,
+  .pj-recipe-name:focus {
+    outline: none; /* focused on purpose, so screen readers start here */
+  }
+  .pj-taste-headline {
+    margin: 18px 0 8px;
+    font: 700 20px/1.3 var(--font-sans);
+    text-wrap: balance;
+  }
+  .pj-taste-desc {
+    margin: 0;
+    font: 400 16px/1.55 var(--font-sans);
+    text-wrap: pretty;
+  }
+  .pj-taste-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .pj-open {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 2px solid var(--pj-ink);
+    border-radius: 999px;
+    background: var(--pj-yellow);
+    box-shadow: 2px 2px 0 var(--pj-ink);
+    color: var(--pj-ink);
+    font: 700 16px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .pj-icon {
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: 3px;
+    vertical-align: -0.12em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pj-back .pj-icon {
+    margin: 0 4px 0 0;
+  }
+  .pj-open:active {
+    translate: 1px 1px;
+    box-shadow: 1px 1px 0 var(--pj-ink);
+  }
+  .pj-shut {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--pj-ink);
+    font: 600 15px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .pj-shut:hover {
+    background: rgb(42 36 24 / 0.07);
+  }
+  .pj-open:focus-visible,
+  .pj-shut:focus-visible,
+  .pj-back:focus-visible,
+  .pj-step:focus-visible,
+  .pj-writeup:focus-visible {
+    outline: 3px solid var(--pj-green);
+    outline-offset: 3px;
+  }
+
+  /* ── The full recipe: one big sheet, taped at the top corners ── */
+  .pj-sheet-wrap {
+    position: absolute;
+    z-index: 3;
+    inset: 72px clamp(14px, 3vw, 46px) clamp(14px, 2.6vw, 34px);
+    filter: drop-shadow(0 2px 2px rgb(42 36 24 / 0.12)) drop-shadow(0 16px 22px rgb(42 36 24 / 0.22));
+    transform: rotate(-0.6deg);
+  }
+  .pj-tape-l {
+    top: -13px;
+    left: 30px;
+    rotate: -9deg;
+  }
+  .pj-tape-r {
+    top: -13px;
+    right: 30px;
+    rotate: 8deg;
+  }
+  .pj-sheet {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--pj-scrap);
+    clip-path: var(--torn);
+  }
+  .pj-sheet-inner {
+    padding: 24px clamp(18px, 4vw, 60px) 64px;
+  }
+  .pj-sheet-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed rgb(42 36 24 / 0.2);
+  }
+  .pj-back {
+    min-height: 44px;
+    margin-left: -10px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--pj-green);
+    font: 600 15px/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .pj-back:hover {
+    background: rgb(46 107 79 / 0.08);
+  }
+  .pj-count {
+    margin: 0;
+    font: 600 13px/1 var(--font-sans);
+    letter-spacing: 0.08em;
+    color: var(--pj-muted);
+    white-space: nowrap;
+  }
+  .pj-recipe-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+  }
+  .pj-kicker {
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .pj-recipe-name {
+    margin: 6px 0 4px;
+    font: 400 76px/0.95 var(--pj-hand);
+    color: var(--pj-ink);
+  }
+  .pj-recipe-main .pj-tags {
+    margin: 0;
+    font: 600 15px/1.3 var(--font-sans);
+  }
+  .pj-recipe-pics {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: 18px 0 20px;
+  }
+  .pj-recipe-doodle {
+    flex: none;
+    width: 180px;
+    height: 180px;
+  }
+  .pj-recipe-image,
+  .pj-recipe-photo {
+    flex: 1;
+    min-width: 0;
+    height: 180px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    rotate: 1.5deg;
+  }
+  .pj-recipe-image {
+    object-fit: cover;
+    border: 2px solid var(--pj-ink);
+  }
+  .pj-recipe-photo {
+    display: grid;
+    place-items: center;
+    border: 2.5px dashed #b9b2a4;
+    font: 400 22px/1 var(--pj-hand);
+    color: var(--pj-muted);
+  }
+  .pj-recipe-headline {
+    margin: 0 0 10px;
+    font: 700 22px/1.3 var(--font-sans);
+    text-wrap: balance;
+  }
+  .pj-recipe-desc {
+    margin: 0;
+    font: 400 17px/1.6 var(--font-sans);
+    text-wrap: pretty;
+  }
+  .pj-recipe-side {
+    padding-top: 8px;
+  }
+  .pj-recipe-side h4 {
+    margin: 0 0 8px;
+    font: 400 36px/1 var(--pj-hand);
+    color: var(--pj-green);
+  }
+  .pj-recipe-side h4:not(:first-child) {
+    margin-top: 26px;
+  }
+  .pj-recipe-side ul,
+  .pj-recipe-side ol {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+  .pj-recipe-side li {
+    margin: 0 0 6px;
+    padding-left: 4px;
+    font: 400 17px/1.55 var(--font-sans);
+  }
+  .pj-recipe-side li::marker {
+    color: var(--pj-green);
+    font-weight: 700;
+  }
+  .pj-recipe-side p {
+    margin: 0;
+    font: 400 17px/1.6 var(--font-sans);
+  }
+  .pj-recipe-foot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 12px;
+    border-top: 2px dashed rgb(42 36 24 / 0.2);
+  }
+  .pj-step {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--pj-ink);
+    font: 400 26px/1 var(--pj-hand);
+    cursor: pointer;
+  }
+  .pj-step:hover {
+    background: rgb(42 36 24 / 0.07);
+  }
+  .pj-step-prev {
+    justify-self: start;
+    margin-left: -10px;
+  }
+  .pj-step-next {
+    justify-self: end;
+    margin-right: -10px;
+  }
+  .pj-writeup {
+    padding: 10px 6px;
+    color: var(--pj-green);
+    font: 600 16px/1 var(--font-sans);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* ── Not wide enough for card + scrap side by side: the scrap pops up
+     over the card instead (no arrow) ── */
+  @media (max-width: 1179px) {
+    .pj-main {
+      /* exactly the card's width (so the scrap over it can't widen it) */
+      grid-template-columns: calc(4 * var(--stamp) + 3 * var(--slot-gap) + 2 * var(--card-pad));
+    }
+    .pj-card-col,
+    .pj-preview {
+      grid-area: 1 / 1;
+    }
+    .pj-arrow {
+      display: none;
+    }
+    .pj-preview {
+      z-index: 5;
+      align-self: center;
+      justify-self: center;
+      width: min(440px, calc(100% + 24px));
+      padding-top: 0;
+      pointer-events: none; /* (the card underneath stays clickable) */
+    }
+    .pj-scrap {
+      pointer-events: auto;
+    }
+  }
+  @media (max-width: 860px) {
+    .pj-recipe-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pj-recipe-name {
+      font-size: 60px;
+    }
+  }
+  /* Phones (and short windows, like a phone on its side): smaller stamps,
+     still four across */
+  @media (max-width: 699px), (max-height: 520px) {
+    .pj .panel-close-hint {
+      display: none;
+    }
+    .pj .panel-close {
+      background: var(--pj-surface); /* (the menu scrolls under it) */
+    }
+    .pj-main {
+      --stamp: clamp(54px, 15vw, 88px);
+      --slot-gap: 8px;
+      --card-pad: 14px;
+    }
+    .pj-card {
+      padding-top: 18px;
+      border-radius: 20px;
+    }
+    .pj-hello {
+      font-size: 26px;
+    }
+    .pj-line {
+      font-size: 20px;
+    }
+    .pj-slot-name {
+      font-size: 17px;
+    }
+    .pj-slot-empty .pj-slot-name {
+      font-size: 16px;
+    }
+    .pj-scrap-paper {
+      padding: 28px 20px 42px;
+    }
+    .pj-taste-name {
+      font-size: 36px;
+    }
+    .pj-sheet-wrap {
+      inset: 68px 8px 8px;
+    }
+    .pj-sheet-inner {
+      padding-inline: 18px;
+    }
+    .pj-recipe-name {
+      font-size: 50px;
+    }
+    .pj-recipe-pics {
+      flex-wrap: wrap;
+    }
+    .pj-recipe-doodle {
+      width: 120px;
+      height: 120px;
+    }
+    .pj-recipe-image,
+    .pj-recipe-photo {
+      flex-basis: 100%;
+      height: 160px;
+    }
+    .pj-recipe-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .pj-writeup {
+      order: 3;
+      flex-basis: 100%;
+      text-align: center;
+    }
+  }
+</style>

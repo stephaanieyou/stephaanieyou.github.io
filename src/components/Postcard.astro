@@ -1,0 +1,838 @@
+---
+// ── The postcard: the first thing you see ──────────────────────
+// It pops up over the table when the site opens at /, and again from the
+// "i" in the table's corner (the note side) or the little menu on the
+// table (the menu side). It has two sides, and flips between them:
+//   the note:  "greetings from you, 食飯!", then small, "(if you want to
+//              cut to the chase, click here to flip me over)": "click here"
+//              flips it over. Then a letter from the chef (it scrolls), and
+//              the address side: the stamp, the postmark, who it's to
+//   the menu:  five courses (not four: 4 sounds like "death" in Chinese),
+//              each "TO START ........ dish", then what it opens and how
+//              to eat it; then a few add-ons, and "let's eat! 食飯啦"
+// src/scripts/info.js opens, flips and closes it.
+//
+// Fonts: the note is typed, in IBM Plex Mono, except its title ("greetings
+// from you, 食飯!"), in the script font. The menu side is in Caveat Brush
+// (the hand font) and Inter. Noto Sans TC for the Chinese.
+import '@fontsource/caveat-brush/400.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/noto-sans-tc/400.css';
+
+// The courses, in order. `course` is the red label (TO START…), `dish` the
+// dish at the end of the dotted line (`zh`: optional Chinese after it),
+// `is` what it opens, and `how` how to eat it. `info: true` draws the table's little
+// green "i" at the start of `how`.
+const courses = [
+  {
+    course: 'to start',
+    dish: 'this menu',
+    is: 'the tutorial',
+    how: 'you can find it again anytime in the little menu on the table.',
+  },
+  {
+    course: 'first course',
+    dish: 'wonton noodles',
+    is: 'about me',
+    how: 'click the spoon to dip, click again to scoop. Double-click to put it back.',
+  },
+  { course: 'drink pairing', dish: 'HK milk tea', is: 'projects', how: 'click the cup to take a sip.' },
+  {
+    course: 'dessert',
+    dish: 'fortune cookie',
+    is: 'contact',
+    how: 'click “done eating? 飽啦” under the table, then crack it open.',
+  },
+  { course: 'to finish', dish: 'the check', is: 'résumé', how: 'click the clipboard to unclip the bill.' },
+];
+// Just for play: no page behind them.
+const addOns = [
+  { dish: 'pineapple bun', how: 'click to take a bite' },
+  { dish: 'tea egg', how: 'click to peel it, piece by piece' },
+  { dish: 'mochi', how: 'pick up the chopsticks, then grab one' },
+];
+---
+
+<dialog id="info" class="postcard-dialog" aria-labelledby="postcard-title" tabindex="-1">
+  <div class="postcard-scrim" aria-hidden="true"></div>
+  <article class="postcard">
+    <!-- The two sides, back to back. Flipping turns this over. -->
+    <div class="postcard-flip">
+      <!-- ── The note ── -->
+      <section class="postcard-face postcard-note">
+        <!-- The message: the title and the shortcut stay put; the letter
+             under them scrolls on its own. -->
+        <div class="postcard-message">
+          <h2 class="postcard-title" id="postcard-title" tabindex="-1">
+            greetings from <span class="postcard-brand">you, <span lang="zh-Hant">食飯!</span></span>
+          </h2>
+          <!-- Right under the title: the shortcut to how this all works -->
+          <p class="postcard-lead">
+            (if you want to cut to the chase,{' '}
+            <button class="postcard-turn" type="button">click here</button> to flip me over)
+          </p>
+          <!-- The letter. tabindex="0": it can be scrolled with the keyboard. -->
+          <div class="postcard-letter-wrap">
+            <div class="postcard-letter" tabindex="0" role="region" aria-label="The letter">
+              <p>hi there,</p>
+              <p>
+                i’m steph, and i believe there’s nothing better than coming home to
+                a hot bowl of beef noodle soup with a side of peeled oranges.
+              </p>
+              <p>
+                food is a love language passed down to me by my parents.
+                unfortunately, i’m not the best cook (i flinch every time i flip an
+                egg and the oil splashes), so i show it in other ways: making drinks
+                and baked goods for my family (always following a recipe so i don’t
+                mess up the ratios), and giving my friends restaurant recs (90%
+                foolproof, if i say so myself). before i go anywhere, i cross-check
+                reviews on instagram reels, google maps, and beli, then study the
+                menu a few days beforehand so the meal is as perfect as it can be.
+              </p>
+              <p>
+                when i traveled around east asia, i picked up bits and pieces of
+                each language through food. i may have learned the korean alphabet
+                through k-pop, but i learned actual words through menus. once you
+                know <span lang="ko">비빔</span> (bibim) means mixed and <span lang="ko">밥</span> (bap)
+                means rice, <span lang="ko">비빔밥</span> (bibimbap) is just mixed rice. swap
+                in <span lang="ko">김</span> (gim, seaweed) and you’ve got{' '}
+                <span lang="ko">김밥</span> (gimbap). before you even know it, you
+                can order half the menu.
+              </p>
+              <p>
+                when it came time to build a portfolio, i wanted it to be unique to
+                me. the first thing that came to mind was eating. the second was a
+                place that has shaped me immensely: hong kong.
+              </p>
+              <p>
+                i studied abroad at the university of hong kong during the spring of
+                my junior year, and it was the first time i exercised my free will.
+                i met my closest friends at a tea-inspired cocktail bar (tell
+                camellia) and became a “regular” at the diplomat, where my favorite
+                bartender introduced me to frangelico spritz. i wandered grocery
+                aisles to see what snacks people ate day to day, and got lost in
+                night markets trying all the street food i could.
+              </p>
+              <p>
+                thus, i present you sik faan. it’s a play on words: “you” is my last
+                name, and <span lang="zh-Hant">食飯</span> (sik faan) is how you say
+                “let’s eat” in cantonese. think of it as a love letter to hong
+                kong’s cha chaan tengs, to food from all walks of life, and a little
+                stroll down memory lane.
+              </p>
+              <p class="postcard-signoff">made with love,<br />stephanie</p>
+            </div>
+            <!-- Shown while there's more letter below (info.js) -->
+            <p class="postcard-more" aria-hidden="true">keep reading ↓</p>
+          </div>
+        </div>
+        <!-- The address side: stamp, postmark, and who it's to. -->
+        <div class="postcard-address" aria-hidden="true">
+          <div class="postcard-stamp"><span lang="zh-Hant">飽</span><small>HK $2</small></div>
+          <div class="postcard-postmark">HONG KONG<br /><b>2026</b><br />· 食飯 ·</div>
+          <p class="postcard-lines" aria-hidden="true">
+            <span>to: you</span>
+            <span>a little café table</span>
+            <span>somewhere on the internet</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ── The menu (the picture side) ── -->
+      <section class="postcard-face postcard-menu" aria-labelledby="postcard-menu-title" inert>
+        <header class="pc-cover">
+          <!-- A red seal (a chop), like the stamp on a real menu: 餐牌 = menu -->
+          <p class="pc-seal" lang="zh-Hant">餐牌<span class="sr-only"> (menu)</span></p>
+          <!-- "you, 食飯!" (sik faan = eat rice / have a meal) -->
+          <p class="pc-brand">
+            you, <span class="zh" lang="zh-Hant">食飯!</span>
+          </p>
+        </header>
+
+        <div class="pc-body">
+          <!-- (for screen readers: where focus lands when it flips over) -->
+          <h2 class="sr-only" id="postcard-menu-title" tabindex="-1">the menu: how to eat here</h2>
+
+          <!-- role="list" keeps this announced as a list in Safari -->
+          <ol class="pc-list" role="list">
+            {
+              courses.map((item) => (
+                <li class="pc-item">
+                  <p class="pc-line">
+                    <span class="pc-course">{item.course}</span>
+                    <span class="pc-leader" aria-hidden="true" />
+                    <span class="sr-only">: </span>
+                    <span class="pc-dish">
+                      {item.dish}
+                      {item.zh && (
+                        <span class="zh" lang="zh-Hant">
+                          {item.zh}
+                        </span>
+                      )}
+                    </span>
+                  </p>
+                  <p class="pc-how">
+                    <strong class="pc-is">{item.is}</strong>
+                    <span aria-hidden="true"> — </span>
+                    <span class="sr-only">: </span>
+                    {item.info && (
+                      <>
+                        <span class="pc-i" aria-hidden="true">
+                          i
+                        </span>
+                        <span class="sr-only">the green "i" button</span>{' '}
+                      </>
+                    )}
+                    {item.how}
+                  </p>
+                </li>
+              ))
+            }
+          </ol>
+
+          <!-- The add-ons: on the table just for play -->
+          <section class="pc-addons" aria-labelledby="pc-addons-title">
+            <h3 class="pc-addons-title" id="pc-addons-title">
+              add-ons <span class="pc-addons-note">(just for fun)</span>
+            </h3>
+            <ul class="pc-addons-list" role="list">
+              {
+                addOns.map((item) => (
+                  <li class="pc-addon">
+                    <span class="pc-plus" aria-hidden="true">
+                      +
+                    </span>
+                    <span class="pc-addon-dish">{item.dish}</span>
+                    <span class="sr-only">: </span>
+                    <span class="pc-addon-how">{item.how}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <div class="pc-foot">
+            <button class="postcard-turn-back" type="button">
+              <span aria-hidden="true">↻</span> flip back to the note
+            </button>
+            <button class="pc-order" type="button">
+              let’s eat! <span class="zh" lang="zh-Hant">食飯啦</span> <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- The ✕, on the card's top right corner (stays put when it flips) -->
+    <button class="postcard-close" type="button" aria-label="Close the postcard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+    </button>
+  </article>
+</dialog>
+
+<style is:global>
+  /* ── The postcard (info.js) ── */
+  /* The dialog covers the screen (transparent); the dim layer and the card
+     sit inside it, so both can be animated. */
+  .postcard-dialog {
+    --pc-dashes: color-mix(in srgb, var(--ink) 30%, transparent);
+    --pc-gray: #6b635b; /* 5.8:1 on the cream */
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --font-hand: 'Caveat Brush', 'Noto Sans TC', 'PingFang TC', 'Comic Sans MS', cursive;
+    --font-zh: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    place-items: center;
+    color: var(--ink);
+  }
+  .postcard-dialog[open] {
+    display: grid;
+  }
+  .postcard-dialog::backdrop {
+    background: transparent;
+  }
+  .postcard-dialog:focus,
+  .postcard-title:focus,
+  #postcard-menu-title:focus {
+    outline: none; /* they get focus so screen readers start there */
+  }
+  .postcard-dialog .zh,
+  .postcard-dialog [lang='zh-Hant'] {
+    font-family: var(--font-zh);
+    font-weight: normal;
+  }
+  .postcard-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(42 36 24 / 0.35);
+  }
+
+  /* Big: about a 6×4 postcard's shape, as large as fits */
+  .postcard {
+    position: relative;
+    width: min(960px, 100%);
+    height: min(620px, calc(100vh - 32px));
+    perspective: 2000px;
+  }
+  .postcard-flip {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  /* Each side: the same cream card, back to back */
+  .postcard-face {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 8px 10px 0 rgb(42 36 24 / 0.35);
+    font: 16px/1.6 var(--font-sans);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .postcard-menu {
+    transform: rotateY(180deg);
+    overflow-y: auto; /* only if the screen is too short */
+    scrollbar-width: thin;
+  }
+
+  /* ── The note side: the message, a dashed line, the address ── */
+  .postcard-note {
+    font: 15px/1.7 var(--font-mono);
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    padding: 34px 0 30px;
+  }
+  .postcard-message {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 26px 0 38px;
+    border-right: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .postcard-message p {
+    margin: 0 0 0.9em;
+  }
+  /* The letter: scrolls inside its own box. Its top and bottom edges fade
+     while there's more to read that way (--fade-top, --fade-bottom, set
+     by info.js), and a "keep reading ↓" shows until you reach the end. */
+  .postcard-letter-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .postcard-letter {
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    height: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 12px 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  }
+  .postcard-letter.has-above {
+    --fade-top: 28px;
+  }
+  .postcard-letter.has-below {
+    --fade-bottom: 56px;
+  }
+  .postcard-letter:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .postcard-more {
+    position: absolute;
+    right: 16px;
+    bottom: 2px;
+    margin: 0 !important;
+    font: 600 13px/1 var(--font-mono);
+    color: var(--green);
+    background: var(--cream);
+    padding: 2px 0 2px 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .postcard-letter.has-below + .postcard-more {
+    opacity: 1;
+  }
+  .postcard-title {
+    margin: 0 0 0.5em;
+    font: 400 40px/1.15 var(--font-script);
+    color: var(--green);
+  }
+  .postcard-brand {
+    white-space: nowrap;
+  }
+  .postcard-brand [lang='zh-Hant'] {
+    font-size: 30px;
+  }
+  /* Under the title, small: "(if you want to cut to the chase, click
+     here to flip me over)". "click here" flips the card. */
+  .postcard-lead {
+    margin: -0.4em 0 1.2em !important;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pc-gray);
+  }
+  .postcard-turn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--red); /* 5.9:1 on the cream */
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .postcard-turn:hover {
+    color: var(--green);
+  }
+  .postcard-turn:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .postcard-signoff {
+    font: 400 15px/1.5 var(--font-mono);
+  }
+
+  /* The address side: the stamp, and three ruled lines. */
+  .postcard-address {
+    position: relative;
+    padding: 0 30px;
+  }
+  .postcard-stamp {
+    position: absolute;
+    top: 0;
+    right: 30px;
+    width: 76px;
+    height: 92px;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    text-align: center;
+    background: var(--red);
+    color: var(--cream);
+    border: 3px dotted var(--cream);
+    outline: 2px solid var(--red); /* the perforated edge */
+    rotate: 4deg;
+  }
+  .postcard-stamp [lang='zh-Hant'] {
+    font-size: 36px;
+    line-height: 1;
+    color: var(--yellow);
+  }
+  .postcard-stamp small {
+    font: 700 11px/1 var(--font-sans);
+    letter-spacing: 0.08em;
+  }
+  .postcard-postmark {
+    position: absolute;
+    top: 54px;
+    right: 98px; /* just catching the stamp's corner, like a real postmark */
+    width: 88px;
+    height: 88px;
+    display: grid;
+    place-content: center;
+    border: 2px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    border-radius: 50%;
+    font: 600 10px/1.25 var(--font-sans);
+    letter-spacing: 0.1em;
+    text-align: center;
+    color: color-mix(in srgb, var(--ink) 55%, transparent);
+    rotate: -14deg;
+  }
+  .postcard-postmark b {
+    font-size: 15px;
+  }
+  .postcard-lines {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 14px;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+    font: 400 15px/1.3 var(--font-mono);
+  }
+  .postcard-lines span {
+    border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 40%, transparent);
+    padding: 0 2px 2px;
+  }
+
+  /* ── The menu side: the seal and name, then the courses ── */
+  .postcard-menu {
+    display: grid;
+    grid-template-columns: minmax(190px, 26%) 1fr;
+  }
+  .pc-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 30px 0;
+    padding: 0 20px;
+    border-right: 2px dashed var(--pc-dashes);
+    text-align: center;
+  }
+  .pc-cover p {
+    margin: 0;
+  }
+  /* The seal: two characters stacked in a red square, a little crooked */
+  .pc-seal {
+    display: grid;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--red);
+    box-shadow: inset 0 0 0 5px var(--red), inset 0 0 0 7px var(--cream);
+    color: var(--cream);
+    font: 400 34px/1.05 var(--font-zh);
+    letter-spacing: 0.04em;
+    writing-mode: vertical-rl;
+    rotate: -6deg;
+  }
+  .pc-brand {
+    font: 400 42px/1 var(--font-hand);
+    white-space: nowrap;
+    rotate: -2deg;
+  }
+  .pc-brand .zh {
+    font-size: 33px;
+  }
+  .pc-body {
+    padding: 26px clamp(22px, 3.6vw, 40px) 22px;
+  }
+  .pc-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pc-item {
+    padding: 7px 0;
+  }
+  /* TO START ........ dish */
+  .pc-line {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .pc-course {
+    font: 400 26px/1.1 var(--font-hand);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .pc-dish {
+    font: 400 22px/1.1 var(--font-hand);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .pc-dish .zh {
+    margin-left: 6px;
+    font-size: 17px;
+  }
+  .pc-leader {
+    flex: 1;
+    min-width: 20px;
+    border-bottom: 3px dotted color-mix(in srgb, var(--ink) 35%, transparent);
+    transform: translateY(-6px);
+  }
+  .pc-how {
+    margin: 1px 0 0;
+    font: 14px/1.45 var(--font-sans);
+    color: var(--pc-gray);
+  }
+  .pc-is {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  /* The table's little green "i", drawn inline */
+  .pc-i {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--cream);
+    font: 700 13px/1 Georgia, 'Times New Roman', serif;
+    vertical-align: -3px;
+  }
+
+  /* The add-ons */
+  .pc-addons {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 2px dashed var(--pc-dashes);
+  }
+  .pc-addons-title {
+    margin: 0 0 4px;
+    font: 400 25px/1.1 var(--font-hand);
+    color: var(--green);
+  }
+  .pc-addons-note {
+    margin-left: 8px;
+    font-size: 19px;
+    color: var(--pc-gray);
+  }
+  .pc-addons-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pc-addon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-left: 18px;
+  }
+  .pc-plus {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font: 400 22px/1 var(--font-hand);
+    color: var(--green);
+  }
+  .pc-addon-dish {
+    font: 400 21px/1.05 var(--font-hand);
+    color: var(--red);
+  }
+  .pc-addon-how {
+    font: 13px/1.35 var(--font-sans);
+    color: var(--pc-gray);
+  }
+
+  /* The foot: flip back, and "let's eat!" (to the table) */
+  .pc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--pc-dashes);
+  }
+  .postcard-turn-back {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font: 400 22px/1 var(--font-hand);
+    cursor: pointer;
+  }
+  .postcard-turn-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .postcard-turn-back:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .pc-order {
+    flex: none;
+    padding: 13px 26px;
+    background: var(--red);
+    color: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--ink);
+    font: 700 18px/1 var(--font-sans);
+    cursor: pointer;
+    rotate: -1.5deg;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .pc-order .zh {
+    font-size: 17px;
+    color: var(--yellow);
+    vertical-align: 0.1em;
+  }
+  .pc-order:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  /* Pressed: the button sinks into its shadow */
+  .pc-order:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .pc-order:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  /* The ✕, sitting on the card's top right corner. */
+  .postcard-close {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .postcard-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .postcard-close:hover {
+    background: #fff;
+  }
+  .postcard-close:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Short screens: tighter, so the menu side still fits */
+  @media (max-height: 700px) and (min-width: 761px) {
+    .pc-body {
+      padding-top: 18px;
+      padding-bottom: 14px;
+    }
+    .pc-item {
+      padding: 4px 0;
+    }
+  }
+
+  /* Narrow screens: each side becomes one column, and scrolls */
+  @media (max-width: 760px) {
+    .postcard {
+      height: calc(100vh - 32px);
+      height: calc(100dvh - 32px);
+    }
+    .postcard-note {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+      padding: 26px 0 16px;
+    }
+    .postcard-message {
+      min-height: 0;
+      border-right: 0;
+      border-bottom: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+      padding: 0 12px 10px 22px;
+    }
+    .postcard-title {
+      font-size: 32px;
+    }
+    .postcard-address {
+      height: 116px;
+    }
+    .postcard-postmark {
+      display: none;
+    }
+    .postcard-stamp {
+      top: 14px;
+      width: 56px;
+      height: 68px;
+    }
+    .postcard-stamp [lang='zh-Hant'] {
+      font-size: 28px;
+    }
+    .postcard-lines {
+      right: 110px;
+      bottom: 4px;
+      gap: 4px;
+      font-size: 13px;
+    }
+    .postcard-menu {
+      display: block;
+    }
+    .pc-cover {
+      flex-direction: row;
+      gap: 16px;
+      margin: 0 20px;
+      padding: 22px 0 14px;
+      border-right: 0;
+      border-bottom: 2px dashed var(--pc-dashes);
+    }
+    .pc-seal {
+      width: 56px;
+      height: 56px;
+      font-size: 19px;
+      box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 4.5px var(--cream);
+    }
+    .pc-brand {
+      font-size: 36px;
+    }
+    .pc-brand .zh {
+      font-size: 28px;
+    }
+    .pc-body {
+      padding: 18px 20px 20px;
+    }
+    .pc-addons-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .postcard-dialog {
+      padding: 22px 10px 10px;
+    }
+    .postcard {
+      height: calc(100vh - 32px);
+      height: calc(100dvh - 32px);
+    }
+    .postcard-close {
+      top: -14px;
+      right: -6px;
+    }
+    .pc-course {
+      font-size: 22px;
+    }
+    .pc-dish {
+      font-size: 18px;
+    }
+    .pc-order {
+      width: 100%;
+    }
+  }
+</style>

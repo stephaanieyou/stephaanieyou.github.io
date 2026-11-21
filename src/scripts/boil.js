@@ -4,7 +4,7 @@
 // #boil-soft is a gentler one for the fortune)
 // nudges the lines around by a bit of random noise. Swapping the noise's
 // seed about 10 times a second, in steps rather than smoothly, makes it
-// jitter like a redrawn line. The menu screen and panels aren't filtered (easier to read),
+// jitter like a redrawn line. The postcard and panels aren't filtered (easier to read),
 // and neither is anything flying during a zoom (it moves too fast to see).
 // With "reduce motion" on, it stays still (the CSS drops the filter too).
 const noises = document.querySelectorAll('.filters feTurbulence'); // #boil, and the softer #boil-soft

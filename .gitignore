@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+# My resume (the source for the Resume page), kept out of git
+/You_Stephanie_Resume*

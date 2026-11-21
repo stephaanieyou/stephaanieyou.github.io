@@ -30,10 +30,12 @@ const TURN = -6; // degrees: the handle side comes up a little as you drink
 //   floating: layers that sit on the surface (a swirl, ice, foam). They
 //             dissolve into the drink partway through the sip.
 //   stays:  the layer that stays on the table (e.g. 'saucer'), if any
+//   onShow(dialog, { instant }): optional; runs the moment the panel
+//           appears, for its own entrance (see zoom-panel.js)
 // Returns open(), the same as zoomPanel().
 export function sipDrink({
   page, button, dialog, color, theme, box, surface,
-  surfaceLayer, surfaceColor, edgeColor, floating = [], stays,
+  surfaceLayer, surfaceColor, edgeColor, floating = [], stays, onShow,
 }) {
   const layer = (name) => `[data-layer="${name}"]`;
 
@@ -133,7 +135,7 @@ export function sipDrink({
       .to(screenFill, { opacity: 1, duration: 0.2, ease: 'none' }, 'sip+=0.9');
   }
 
-  const open = zoomPanel({ page, trigger: button, dialog, color, theme, flyer, hide: onTable, animate });
+  const open = zoomPanel({ page, trigger: button, dialog, color, theme, flyer, hide: onTable, animate, onShow });
   button.addEventListener('click', () => open());
   return open;
 }

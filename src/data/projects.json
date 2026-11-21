@@ -1,0 +1,47 @@
+[
+  {
+    "id": "this-website",
+    "order": 1,
+    "name": "this website",
+    "drink": "milk-tea",
+    "doodle": "/art/drinks/milk-tea.svg",
+    "ringColor": "#B03A26",
+    "tags": ["web", "design", "animation"],
+    "headline": "A portfolio you eat your way through.",
+    "description": "A hand-drawn Hong Kong café table where every dish opens a page: sip the milk tea for projects, unclip the check for my résumé, crack the fortune cookie to say hi.",
+    "ingredients": ["TODO", "TODO"],
+    "method": ["TODO", "TODO", "TODO"],
+    "serves": "TODO",
+    "status": "brewing"
+  },
+  {
+    "id": "traffic-stops",
+    "order": 2,
+    "name": "the 74% study",
+    "drink": "lemon-tea",
+    "doodle": "/art/drinks/lemon-tea.svg",
+    "ringColor": "#2E6B4F",
+    "tags": ["data", "stats"],
+    "headline": "Hispanic drivers were 74% more likely to be arrested.",
+    "description": "A statistical analysis of a civil rights case, argued in a mock trial for a non-technical jury.",
+    "ingredients": ["TODO", "TODO"],
+    "method": ["TODO", "TODO", "TODO"],
+    "serves": "TODO",
+    "status": "served"
+  },
+  {
+    "id": "group-playlists",
+    "order": 3,
+    "name": "group playlists",
+    "drink": "yuenyeung",
+    "doodle": "/art/drinks/yuenyeung.svg",
+    "ringColor": "#6B4226",
+    "tags": ["data", "ml"],
+    "headline": "Shared playlists that fit the whole group.",
+    "description": "Ranked feedback from 10+ student users to pick the features that mattered most, then defined and built K-nearest neighbors and K-means models on songs’ audio features.",
+    "ingredients": ["TODO", "TODO"],
+    "method": ["TODO", "TODO", "TODO"],
+    "serves": "TODO",
+    "status": "served"
+  }
+]

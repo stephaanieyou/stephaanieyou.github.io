@@ -6,7 +6,9 @@
 //   </Panel>
 // The small label (eyebrow), the big script title, and the close row are
 // the same in every panel, so they live here. What goes between the tags
-// fills the <slot />. zoom-panel.js opens and closes it.
+// fills the <slot />. Something with slot="aside" (Resume's download
+// link) goes right under the title instead. zoom-panel.js opens and
+// closes it.
 interface Props {
   id: string;
   label: string; // what screen readers call it, e.g. "Close About me"
@@ -14,6 +16,7 @@ interface Props {
   title: string; // the big script heading
 }
 const { id, label, eyebrow, title } = Astro.props;
+const hasAside = Astro.slots.has('aside');
 ---
 
 <!-- A <dialog> opened with showModal() keeps focus inside it and makes the
@@ -28,10 +31,13 @@ const { id, label, eyebrow, title } = Astro.props;
   <div class="panel-content">
     <!-- <hgroup> = a heading plus its label: the eyebrow is the small label
          above, the title is the real heading. -->
-    <hgroup class="panel-heading">
-      <p class="panel-eyebrow" id={`${id}-eyebrow`}>{eyebrow}</p>
-      <h2 class="panel-title" id={`${id}-title`}>{title}</h2>
-    </hgroup>
+    <div class="panel-heading-row">
+      <hgroup class="panel-heading">
+        <p class="panel-eyebrow" id={`${id}-eyebrow`}>{eyebrow}</p>
+        <h2 class="panel-title" id={`${id}-title`}>{title}</h2>
+      </hgroup>
+      {hasAside && <div class="panel-aside"><slot name="aside" /></div>}
+    </div>
     <div class="panel-body">
       <slot />
     </div>
@@ -73,8 +79,15 @@ const { id, label, eyebrow, title } = Astro.props;
   }
 
   /* Heading block: small capitals label, then the big script title. */
-  .panel-heading {
+  .panel-heading-row {
     margin: 0 0 2rem;
+  }
+  .panel-heading {
+    margin: 0;
+  }
+  /* Something under the title (Resume's download link). */
+  .panel-aside {
+    margin-top: -0.25rem; /* (the script title's line has room under it) */
   }
   .panel-eyebrow {
     margin: 0;

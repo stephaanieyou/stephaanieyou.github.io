@@ -5,7 +5,7 @@
 //   3. UNCLIP: the bill slides up out from under the clip, tilting a bit
 //   4. EXPAND: the bill comes to the middle of the screen and grows until
 //              it fills it; its writing fades, leaving a clean cream page
-//   5. the Resume panel ("the bill") fades in on top
+//   5. the Resume panel ("THE BILL" / "resume") fades in on top
 // Closing (X or Esc) plays it all backwards: the page shrinks into the
 // bill, the bill slides back under the clip, and the clip snaps down.
 // zoom-panel.js does the panel part (closing, Esc, focus, reduced motion);

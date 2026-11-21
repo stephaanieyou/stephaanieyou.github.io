@@ -33,7 +33,9 @@
     </div>
 
     <div class="about-page">
-      <!-- Row 1: the polaroid, then the words -->
+      <!-- The first screen: row 1 (the polaroid, then the words) fills it,
+           and the rest waits below until you scroll (about-panel.js) -->
+      <div class="about-first">
       <div class="about-intro">
         <figure class="polaroid" data-enter="drop">
           <span class="polaroid-tape" aria-hidden="true"></span>
@@ -71,13 +73,22 @@
           </div>
         </div>
       </div>
+        <!-- A nudge to scroll; fades away once you do (hidden on phones,
+             where the words already run past the first screen) -->
+        <p class="about-scroll-hint" aria-hidden="true">
+          scroll for more <span>↓</span>
+        </p>
+      </div>
 
-      <!-- A clear break between the fun intro and the professional part -->
-      <hr class="about-divider" />
+      <!-- The second screen: the professional part. Scrolling snaps to it,
+           so it fills the view (on bigger windows). The line and the cards
+           fade up as they're scrolled to ([data-reveal]). -->
+      <div class="about-second">
+      <hr class="about-divider" data-reveal />
 
       <!-- Row 2: two cards -->
       <div class="about-cards">
-        <section class="about-card" aria-labelledby="about-bring" data-enter="card">
+        <section class="about-card" aria-labelledby="about-bring" data-reveal>
           <h2 id="about-bring">What do I bring to the table?</h2>
           <p class="about-card-lead">I take ideas from 0&nbsp;to&nbsp;1.</p>
           <ol class="about-list">
@@ -97,7 +108,7 @@
         </section>
 
         <!-- The one cream card, so it stands out on the green -->
-        <section class="about-card about-card-cream" aria-labelledby="about-thrive" data-enter="card">
+        <section class="about-card about-card-cream" aria-labelledby="about-thrive" data-reveal style="--reveal-delay: 0.12s">
           <h2 id="about-thrive">Where I thrive</h2>
           <p>
             Collaborative, customer-facing teams that move fast, ship with care, and
@@ -110,6 +121,7 @@
             sound like your cup of tea? say&nbsp;hi&nbsp;<span aria-hidden="true">→</span>
           </a>
         </section>
+      </div>
       </div>
     </div>
   </div>
@@ -127,6 +139,7 @@
        white glares against the green) */
     --ab-paper: #f2e9d6;
     --ab-gutter: 40px; /* space at the window's sides */
+    --ab-bar-h: 96px; /* the top bar's height: 24 + 44 + 28 */
     font-family: var(--font-sans);
     /* It scrolls when it doesn't fit, with no scrollbar showing, and
        scrolling past the end doesn't bounce the page behind. */
@@ -142,7 +155,7 @@
     min-height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 0 var(--ab-gutter) 56px;
+    padding: 0 var(--ab-gutter);
   }
 
   /* ── Top bar: "← back to the table" and ✕ ──
@@ -237,8 +250,82 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
+  }
+
+  /* ── Two screens: each fills the window under the top bar ──
+     Scrolling snaps from one to the other, so the second one (the cards)
+     takes up the whole view. Only on windows big enough for each to fit;
+     on phones and short windows it scrolls freely. */
+  .about-first,
+  .about-second {
+    min-height: calc(100dvh - var(--ab-bar-h));
+    display: flex;
+    flex-direction: column;
     justify-content: center;
+  }
+  .about-first {
+    gap: 24px;
+    padding-bottom: 24px; /* (room for "scroll for more") */
+    box-sizing: border-box;
+  }
+  .about-second {
     gap: 56px;
+    box-sizing: border-box;
+    padding-bottom: 32px;
+  }
+  @media (min-width: 901px) and (min-height: 640px) {
+    #about {
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: var(--ab-bar-h); /* stop just under the bar */
+    }
+    .about-first,
+    .about-second {
+      scroll-snap-align: start;
+    }
+  }
+  .about-scroll-hint {
+    margin: 0;
+    align-self: center;
+    font: 500 14px/1 var(--font-sans);
+    letter-spacing: 0.04em;
+    color: var(--cream);
+    opacity: 0.8;
+    transition: opacity 0.3s;
+  }
+  .about-scroll-hint span {
+    display: inline-block;
+    margin-left: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .about-scroll-hint span {
+      animation: about-nudge 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes about-nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+  }
+  /* Gone once you've scrolled (about-panel.js sets this). */
+  .about.scrolled .about-scroll-hint {
+    opacity: 0;
+  }
+
+  /* Scrolled to: fade up. Only hidden once about-panel.js is ready to
+     show them (.reveal-ready), so they're never stuck hidden; and not at
+     all with "reduce motion". Hidden by fading only (not visibility), so
+     Tab still reaches the links in them, which scrolls them into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    .about.reveal-ready [data-reveal] {
+      opacity: 0;
+      transform: translateY(40px);
+      transition:
+        opacity 0.7s ease var(--reveal-delay, 0s),
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s);
+    }
+    .about.reveal-ready [data-reveal].revealed {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* ── Row 1 ── */
@@ -460,6 +547,16 @@
     .about-intro,
     .about-cards {
       grid-template-columns: 1fr;
+    }
+    .about-first,
+    .about-second {
+      min-height: 0;
+    }
+    .about-second {
+      padding: 56px 0;
+    }
+    .about-scroll-hint {
+      display: none;
     }
   }
 </style>

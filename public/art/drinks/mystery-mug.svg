@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Placeholder: a coffee mug with a red "?" (your idea?). Swap for the real doodle. -->
+  <g fill="none" stroke="#2a2418" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 23c-5-5 4-8-1-14M53 23c-5-5 4-8-1-14" stroke-width="2.6" opacity="0.7"/>
+    <path d="M71 41c13-2 16 22-2 25" stroke-width="3.4"/>
+  </g>
+  <path d="M21 32.5 24.5 78c.6 6.5 4 8.5 10 8.6l25.6-.2c6-.1 9-2.4 9.6-8.6l3.4-45.4Z" fill="#fffaf0" stroke="#2a2418" stroke-width="3.4" stroke-linejoin="round"/>
+  <ellipse cx="47" cy="33" rx="25.5" ry="5.6" fill="#6b4226" stroke="#2a2418" stroke-width="3"/>
+  <path d="M38.5 52c0-6.5 4-9.5 8.8-9.5 5 0 8.4 3 8.4 7.4 0 6.6-8.6 6.4-8.6 13.8" fill="none" stroke="#b03a26" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47.2" cy="73.5" r="3" fill="#b03a26"/>
+</svg>

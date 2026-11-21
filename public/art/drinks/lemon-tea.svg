@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Placeholder: iced lemon tea in a tall glass with a straw. Swap for the real doodle. -->
+  <path d="M58 30 68 4" fill="none" stroke="#b03a26" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M30 34 34.5 90.5c.3 2.4 1.6 3.5 4 3.5h22.8c2.4 0 3.7-1.1 4-3.5L70 34Z" fill="#e7a93c" stroke="#2a2418" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M30 20.5 30.9 34h38.2l.9-13.5" fill="#fffaf0" stroke="#2a2418" stroke-width="3.2" stroke-linejoin="round"/>
+  <g fill="#fffaf0" fill-opacity="0.75" stroke="#2a2418" stroke-width="2.2" stroke-linejoin="round">
+    <rect x="38" y="42" width="11" height="11" rx="2" transform="rotate(-10 43.5 47.5)"/>
+    <rect x="52" y="54" width="10" height="10" rx="2" transform="rotate(12 57 59)"/>
+  </g>
+  <g stroke="#2a2418" stroke-width="2.4">
+    <circle cx="27" cy="22" r="11" fill="#f4d35e"/>
+    <path d="M27 11v22M16 22h22M19 14l16 16M35 14 19 30" stroke-width="1.4" opacity="0.6"/>
+  </g>
+</svg>

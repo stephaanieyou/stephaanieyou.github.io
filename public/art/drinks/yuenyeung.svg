@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Placeholder: yuenyeung (coffee + tea) in a mug, dark swirl on top. Swap for the real doodle. -->
+  <path d="M71 41c13-2 16 22-2 25" fill="none" stroke="#2a2418" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M21 32.5 24.5 78c.6 6.5 4 8.5 10 8.6l25.6-.2c6-.1 9-2.4 9.6-8.6l3.4-45.4Z" fill="#fffaf0" stroke="#2a2418" stroke-width="3.4" stroke-linejoin="round"/>
+  <ellipse cx="47" cy="33" rx="25.5" ry="5.6" fill="#5a3a24" stroke="#2a2418" stroke-width="3"/>
+  <path d="M33 33c3-3 12-3.6 18-1.4 5 1.8 2 4.4-3 4.2-5-.2-6-2.6-1.6-3.2 3-.4 7 .2 15 1.6" fill="none" stroke="#c79e79" stroke-width="2" stroke-linecap="round"/>
+  <path d="M27 50c8 6 26 6 38-2M28 64c9 5 24 5 35-1" fill="none" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/>
+</svg>

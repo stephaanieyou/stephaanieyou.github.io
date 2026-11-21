@@ -4,6 +4,7 @@
 // shared by every drink (sip-drink.js); this file only says which cup.
 import { CUP } from './cup-geometry.js';
 import { sipDrink } from './sip-drink.js';
+import { enterProjects } from './projects-menu.js';
 
 // openProjects(onClosed, focusAfter, { instant }): opens it without clicking
 // the cup (pages.js uses it).
@@ -12,7 +13,7 @@ export const openProjects = sipDrink({
   button: document.getElementById('cup'),
   dialog: document.getElementById('projects'),
   color: 'var(--milk-tea)', // sips until the tea fills the screen...
-  theme: 'var(--red)', // ...which turns red
+  theme: 'var(--tile-cream)', // ...which turns the cream of the page's tiles
   box: CUP.box,
   surface: CUP.tea,
   surfaceLayer: 'tea',
@@ -20,4 +21,5 @@ export const openProjects = sipDrink({
   edgeColor: CUP.edge,
   floating: ['tea-swirl'],
   stays: 'saucer',
+  onShow: enterProjects, // the menu card drops in, and the stamps are pressed on
 });
