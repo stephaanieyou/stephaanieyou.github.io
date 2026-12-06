@@ -67,6 +67,12 @@ const addOns = [
         <!-- The message: the title and the shortcut stay put; the letter
              under them scrolls on its own. -->
         <div class="postcard-message">
+          <!-- Above the title: the places it's from (everywhere so far, "aus"
+               = now). The "??" is an easter egg: click it and it says "nyc?"
+               (info.js). No hint on purpose. -->
+          <p class="postcard-places">
+            dfw · rdu · hkg · <b>aus</b> · <button class="postcard-next" type="button">??</button>
+          </p>
           <h2 class="postcard-title" id="postcard-title" tabindex="-1">
             greetings from <span class="postcard-brand">you, <span lang="zh-Hant">食飯!</span></span>
           </h2>
@@ -138,21 +144,12 @@ const addOns = [
           <div class="postcard-from">
             <p class="postcard-label">sent by</p>
             <p class="postcard-name">{site.name}</p>
-            <!-- the return address: everywhere so far, "aus" = now. The "??"
-                 is an easter egg: click it and it says "nyc?" (info.js). No
-                 hint on purpose. -->
-            <p class="postcard-return">
-              dfw → rdu → hkg → <b>aus</b> → <button class="postcard-next" type="button">??</button>
-            </p>
+            <p class="postcard-role">{site.title}</p>
             <ul class="postcard-links">
-              <li>
-                <a href={site.links.linkedin} target="_blank" rel="noopener">linkedin <span aria-hidden="true">↗</span></a>
-                <a href={site.links.github} target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
-              </li>
-              <li>
-                <a href={site.links.resume} target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a>
-                <a href={`mailto:${site.links.email}`}>email <span aria-hidden="true">↗</span></a>
-              </li>
+              <li><a href={site.links.linkedin} target="_blank" rel="noopener">linkedin <span aria-hidden="true">↗</span></a></li>
+              <li><a href={site.links.github} target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a></li>
+              <li><a href={site.links.resume} target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a></li>
+              <li><a href={`mailto:${site.links.email}`}>email <span aria-hidden="true">↗</span></a></li>
             </ul>
           </div>
           <!-- The postage (hand-drawn, in public/art/postcard/): a round egg
@@ -501,12 +498,22 @@ const addOns = [
     font: 400 32px/1.1 var(--font-script);
     color: #2b2622;
   }
-  .postcard-return {
-    margin: 0;
-    font: 400 11.5px/1.45 var(--font-mono);
-    color: var(--pc-gray);
+  /* What you do, right under your name */
+  .postcard-role {
+    margin: 2px 0 6px; /* then the links, close under it */
+    font: 400 12px/1.4 var(--font-mono);
+    letter-spacing: 0.3px;
+    color: #2b2622;
   }
-  .postcard-return b {
+  /* The places, above the title: small gray caps, like the SENT BY label */
+  .postcard-places {
+    margin: 0 0 6px;
+    font: 400 11px/1.2 var(--font-mono);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #8a8377;
+  }
+  .postcard-places b {
     font-weight: 600;
     color: #2b2622; /* you are here */
   }
@@ -524,16 +531,16 @@ const addOns = [
     outline: 1px dotted currentColor;
     outline-offset: 2px;
   }
-  /* The links, two to a row */
+  /* The links, all four on one line (they wrap only if the card is too
+     narrow) */
   .postcard-links {
     margin: 0;
     padding: 0;
     list-style: none;
     font: 400 12.5px/1.6 var(--font-mono);
-  }
-  .postcard-links li {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 0 14px;
   }
   .postcard-links a {
     color: var(--green);
@@ -549,11 +556,10 @@ const addOns = [
     border-radius: 2px;
   }
   /* Centered rows (after the rules above, so this line height wins) */
-  .postcard-return,
   .postcard-links li {
     line-height: 26px;
   }
-  .postcard-links li {
+  .postcard-links {
     justify-content: center;
   }
   /* The p.s., at the bottom */

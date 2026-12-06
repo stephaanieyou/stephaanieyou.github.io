@@ -7,8 +7,9 @@
 //        a. squeeze: the cookie squashes a little, like it's being pressed
 //        b. crack: the wings swing apart (still resting on the plate), and
 //           the slip shows between them
-//        c. a beat, then the slip rises out in front, straightens, and
-//           grows; the fortune and contact links fade in on it. Focus
+//        c. a beat, then the slip rises out to the middle of the table,
+//           straightens, and grows; then the fortune (its own paper, with
+//           a finer edge) fades in over it, with the contact links. Focus
 //           moves to the fortune; screen readers hear "fortune opened:
 //           contact info". The address is /contact
 //        d. crumbs pop out of the crack and fall onto the plate
@@ -36,6 +37,7 @@ const away = document.getElementById('fortune-away'); // covers the table while 
 const sign = document.getElementById('done-eating'); // "done eating? 飽啦"
 const fortune = document.getElementById('fortune'); // the text on the slip
 const fortuneText = document.getElementById('fortune-text');
+const fortuneWords = fortune.querySelectorAll(':scope > :not(.fortune-paper)'); // all but its paper
 const announcer = document.getElementById('table-announcer');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -147,13 +149,14 @@ let popping = null; // the crumbs
 function openTimeline() {
   const tl = gsap.timeline({ paused: true });
   if (reduceMotion.matches) {
-    // No motion: the closed cookie fades out, the open one fades in.
+    // No motion: the closed cookie fades out, the open one fades in, and
+    // the fortune (its own paper) with it.
     return tl
       .to([crack, slip], { opacity: 0, duration: 0.15, ease: 'none' })
       .set(left, CRACKED_LEFT)
       .set(right, CRACKED_RIGHT)
-      .set(slip, { ...OUT, zIndex: 3 })
-      .to([crack, slip], { opacity: 1, duration: 0.25, ease: 'none' })
+      .set(slip, { ...OUT, zIndex: 3, autoAlpha: 0 })
+      .to(crack, { opacity: 1, duration: 0.25, ease: 'none' })
       .to(fortune, { autoAlpha: 1, duration: 0.25, ease: 'none' }, '<');
   }
   return (
@@ -169,8 +172,12 @@ function openTimeline() {
       .addLabel('reveal', '+=0.15')
       .set(slip, { zIndex: 3 }, 'reveal')
       .to(slip, { ...OUT, duration: 0.5, ease: 'power3.out' }, 'reveal')
+      // ...then it quickly becomes the fortune's own paper (the same shape,
+      // with a finer edge than the drawing's ink has this big)...
+      .to(fortune, { autoAlpha: 1, duration: 0.15, ease: 'none' })
+      .to(slip, { autoAlpha: 0, duration: 0.15, ease: 'none' }, '<')
       // ...and the words fade in on it
-      .to(fortune, { autoAlpha: 1, duration: 0.3, ease: 'none' })
+      .fromTo(fortuneWords, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'none' })
   );
 }
 
@@ -178,16 +185,18 @@ function closeTimeline() {
   const tl = gsap.timeline({ paused: true });
   if (reduceMotion.matches) {
     return tl
-      .to([crack, slip, fortune], { opacity: 0, duration: 0.15, ease: 'none' })
+      .to([crack, fortune], { opacity: 0, duration: 0.15, ease: 'none' })
       .set(fortune, { autoAlpha: 0 })
       .set([left, right], SHUT)
-      .set(slip, { ...TUCKED, zIndex: 1 })
-      .to([crack, slip], { opacity: 1, duration: 0.25, ease: 'none' });
+      .set(slip, { ...TUCKED, zIndex: 1, autoAlpha: 0 })
+      .to([crack, slip], { autoAlpha: 1, duration: 0.25, ease: 'none' });
   }
   return (
     tl
-      // The words fade, the slip goes back between the wings...
+      // The fortune fades back into the drawn slip, which goes back between
+      // the wings...
       .to(fortune, { autoAlpha: 0, duration: 0.15, ease: 'none' })
+      .to(slip, { autoAlpha: 1, duration: 0.15, ease: 'none' }, '<')
       .to(slip, { ...TUCKED, duration: 0.35, ease: 'power2.in' })
       .set(slip, { zIndex: 1 })
       // ...and the wings snap shut, with a tiny bounce.

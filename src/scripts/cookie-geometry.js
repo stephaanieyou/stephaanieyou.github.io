@@ -50,9 +50,10 @@ export const COOKIE = {
   // Cracking: each wing slides this far out (and up a touch, so its outer
   // tip doesn't dip off the plate), tilting this much (degrees).
   crack: { x: 50, y: -12, rotation: 17 },
-  // The fortune (on the table): where the slip's middle rises to, and how
-  // big it gets compared to as drawn.
-  reveal: { x: 620, y: 560, scale: 2.4 },
+  // The fortune (on the table): where the slip's middle rises to (the
+  // middle of the table, a touch high to leave room for the hint under it),
+  // and how big it gets compared to as drawn.
+  reveal: { x: 720, y: 430, scale: 3 },
   // The crumbs (on the table): how high they pop up, then how far they
   // fall from there.
   pop: { up: 24, fall: 40 },
