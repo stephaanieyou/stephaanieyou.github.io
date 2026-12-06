@@ -3,7 +3,7 @@
 // The page the wonton soup's spoon zooms into. Green, like the menu, with
 // cream words and the big title in the menu's yellow. Calmer than the rest
 // of the site: clean type and lots of room, with hand-drawn bits (the
-// polaroid, "me", "say hi") only as small accents.
+// polaroid, "say hi") only as small accents.
 //
 // It's a <dialog class="panel"> like the other pages, so zoom-panel.js
 // opens and closes it. Its own parts (the entrance, "say hi") are wired in
@@ -13,7 +13,7 @@
 // The photo is public/img/stephanie.jpg (a 4:3 crop of about-me.JPG, 800×600:
 // twice the size it's shown, for sharp screens).
 // Fonts: Inter, with the site's script font for "about me" and small accents
-// ("me" in the middle of the plates, "say hi").
+// ("say hi").
 ---
 
 <dialog id="about" class="panel about" aria-labelledby="about-title">
@@ -63,11 +63,11 @@
             <p data-enter="text">outside of work, you can find me:</p>
             <ul data-enter="text">
               <li>finding my next hyperfixation pop-up/restaurant</li>
-              <li>(trying to) achieve my goal of running a 5k sub-30 minutes</li>
+              <li>(trying to) achieve my goal of running a sub-30 5k</li>
               <li>crafting my next signature caffeinated (or nostalgic) drink</li>
               <li>reading a thriller novel with a hint of romance</li>
               <li>discovering #niche songs for my next vlog</li>
-              <li>curating the perfect photo dump and date</li>
+              <li>curating the formula for a perfect photo dump</li>
             </ul>
           </div>
         </div>
@@ -107,10 +107,10 @@
 
         <!-- 2. Where I work: a Venn diagram of three plates, seen from above,
              overlapping. Their see-through fills get darker where they
-             overlap; "me" is where all three meet. The line under it says
-             the same in words. -->
+             overlap, and the middle is where all three meet. The line under it
+             says the same in words. -->
         <section class="about-card about-card-plates" aria-labelledby="about-plate" data-reveal style="--reveal-delay: 0.12s">
-          <svg class="about-plates" viewBox="0 0 300 296" role="img" aria-label="Three overlapping plates, like a Venn diagram: product, data, and engineering, with me in the middle, where all three overlap.">
+          <svg class="about-plates" viewBox="0 0 300 296" role="img" aria-label="Three overlapping plates, like a Venn diagram: product, data, and engineering, where all three overlap in the middle.">
             <g class="plate">
               <circle class="plate-dish" cx="150" cy="104" r="84" />
               <circle class="plate-rim" cx="150" cy="104" r="66" />
@@ -127,7 +127,6 @@
             <text class="plate-label" x="150" y="11">product</text>
             <text class="plate-label" x="56" y="292">data</text>
             <text class="plate-label" x="244" y="292">engineering</text>
-            <text class="plate-me" x="150" y="168">me</text>
           </svg>
           <p class="about-plates-caption" id="about-plate">
             I work at the intersection of product, data, and engineering.
@@ -480,8 +479,7 @@
 
   /* 2. The plates: just the Venn diagram of three plates, with a line
         under it. Each plate is see-through cream, so the overlaps get darker
-        (2 plates), and darkest where all three meet, with "me" in yellow
-        script. */
+        (2 plates), and darkest where all three meet. */
   .about-card-plates {
     justify-content: center;
     align-items: center;
@@ -518,18 +516,6 @@
     text-transform: uppercase;
     text-anchor: middle;
   }
-  /* "me": outlined in the color of the middle (where three plates
-     overlap), so the plates' lines don't run through it */
-  .plate-me {
-    fill: var(--yellow);
-    stroke: color-mix(in srgb, var(--cream) 31%, var(--green));
-    stroke-width: 7px;
-    stroke-linejoin: round;
-    paint-order: stroke;
-    font: 400 42px/1 var(--font-script);
-    text-anchor: middle;
-  }
-
   /* 1. A numbered list with the numbers in small yellow circles */
   .about-list {
     margin: 0;
