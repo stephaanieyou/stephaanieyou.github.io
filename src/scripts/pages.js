@@ -1,9 +1,9 @@
 // ── Pages: the address bar, and the links at the top ───────────
-// Every page has its own address: /about, /projects, /resume, /contact
+// Every page has its own address: /about, /projects, /playground, /resume, /contact
 // (and / for the table). Going straight to a page, with no animation:
 //   • opening the site at its address (src/pages/)
-//   • the links at the top of the table (about · projects · resume ·
-//     contact), and About's "say hi" (→ /contact)
+//   • the links at the top of the table (about · projects · playground ·
+//     resume · contact), and About's "say hi" (→ /contact)
 //   • the browser's back and forward buttons
 // The animations only play when you click a dish on the table (the spoon,
 // the cup, the clipboard, the fortune cookie).
@@ -15,6 +15,7 @@ import { openAbout } from './about-spoon.js';
 import { openProjects } from './projects-cup.js';
 import { openResume } from './resume-clipboard.js';
 import { jumpToContact, leaveContact } from './contact.js';
+import { openPlayground, closePlayground } from './passport.js';
 import { putAway } from './mochi.js';
 import { pageAt, shownPage, showing } from './address.js';
 
@@ -24,6 +25,7 @@ const stage = document.getElementById('stage');
 const panels = {
   about: { open: (focusAfter) => jumpToAbout(focusAfter, { record: false }), close: openAbout.close },
   projects: { open: (focusAfter) => openProjects(null, focusAfter, { instant: true, record: false }), close: openProjects.close },
+  playground: { open: (focusAfter) => openPlayground({ instant: true, record: false, focusAfter }), close: closePlayground },
   resume: { open: (focusAfter) => openResume(null, focusAfter, { instant: true, record: false }), close: openResume.close },
 };
 

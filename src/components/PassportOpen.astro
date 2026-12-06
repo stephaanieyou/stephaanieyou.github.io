@@ -1,0 +1,429 @@
+---
+// ── The open passport (passport.js) ────────────────────────────
+// Click the passport on the table and it opens, turned sideways: the
+// spine runs across the middle, the description on the top page and the
+// prototype on the bottom page. Scrappy on purpose: a little crooked,
+// taped down, doodled on. For now it holds one project, and the
+// prototype is a placeholder rectangle.
+import '@fontsource/gaegu/400.css';
+import '@fontsource/caveat-brush/400.css';
+import '@fontsource-variable/inter/wght-italic.css'; // the heading's true italic
+
+// One spread (a top page and a bottom page) per project. To add one, add
+// an entry here. Flip with the arrows or the keyboard's ↑ ↓.
+const projects = [
+  {
+    tagline: 'whimsy-fying my 9-5',
+    title: 'Agent Café',
+    text: [
+      "the goal is to automate and optimize my daily tasks as much as possible. rather than having scheduled scripts run in the abyss of a terminal, why not lay out how my brain looks in a fun way? thus, i made my agents work in a cafe.",
+    ],
+    next: 'figuring out how to onboard my coworkers onto it.',
+    video: '/agent-cafe.mp4', // the prototype (in public/)
+  },
+  {
+    tagline: 'connecting my busy friends tgt',
+    title: 'Advent Calendar',
+    text: [
+      "i've always wanted to crack open an advent calendar, so i took matters into my own hands and made one myself for my close friends.",
+    ],
+    next: 'fixing bugs in the backlog :(',
+    video: '/advent-calendar-demo.mp4',
+  },
+  {
+    tagline: 'you are here', // placeholder
+    title: 'Portfolio',
+    text: [
+      "this site! eat your way through my experiences + what i have to offer.",
+    ],
+    next: 'finding the best way to write up my projects',
+    video: '/portfolio-demo.mp4',
+  },
+];
+---
+
+<dialog id="passport-open" class="pp" aria-labelledby="pp-title">
+  <!-- The opening animation (passport.js): the cover zooms up, flips open,
+       and the whole thing turns sideways into the book below. -->
+  <div class="pp-flyer" aria-hidden="true">
+    <div class="pp-spread">
+      <div class="pp-leaf"></div>
+      <div class="pp-cover">
+        <div class="pp-face pp-front"><img src="/art/passport/passport.svg" alt="" draggable="false" /></div>
+        <div class="pp-face pp-back"></div>
+      </div>
+    </div>
+  </div>
+  <div class="pp-book">
+    <button class="pp-close" type="button" aria-label="Close the playground passport">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"></path></svg>
+    </button>
+
+    <!-- Flip between projects: the buttons, or ↑ ↓ on the keyboard -->
+    <button class="pp-flip pp-prev" type="button" aria-label="Previous project">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15L12 8L19 15"></path></svg>
+    </button>
+    <button class="pp-flip pp-next" type="button" aria-label="Next project">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9L12 16L19 9"></path></svg>
+    </button>
+    <p class="pp-count" aria-live="polite"><span class="pp-count-now">1</span> / {projects.length}</p>
+
+    {projects.map((project, i) => (
+      <div class={`pp-sheet${i === 0 ? ' is-active' : ''}`} hidden={i !== 0}>
+        <!-- Top page: what it is -->
+        <section class="pp-page pp-top">
+          <p class="pp-tagline">{project.tagline}</p>
+          <h2 class="pp-title" id={i === 0 ? 'pp-title' : undefined}>{project.title}</h2>
+          {project.text.map((paragraph) => <p class="pp-text">{paragraph}</p>)}
+          {project.next && <p class="pp-text"><u>next up</u>: {project.next}</p>}
+        </section>
+
+        <!-- Bottom page: the prototype -->
+        <section class="pp-page pp-bottom">
+          <p class="pp-stamp">prototype</p>
+          {project.video ? (
+            <div class="pp-proto pp-proto-video">
+              <video src={project.video} muted loop playsinline preload="metadata" aria-label={`${project.title}: prototype demo`}></video>
+            </div>
+          ) : (
+            <div class="pp-proto" role="img" aria-label="Placeholder for the prototype">
+              <span>prototype goes here</span>
+            </div>
+          )}
+        </section>
+      </div>
+    ))}
+  </div>
+</dialog>
+
+<style is:global>
+  .pp {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    --pp-hand: 'Gaegu', 'Caveat Brush', cursive;
+    /* the opened book's size (passport.js reads it for the flip) */
+    --pp-w: min(520px, 90vw);
+    --pp-h: min(600px, 88vh);
+    --pp-top-paper: #f5ecd6; /* the top page: a warmer off-white than the cream */
+  }
+  .pp[open] {
+    display: grid;
+    place-items: center;
+  }
+  .pp::backdrop {
+    background: rgba(42, 36, 24, 0.55);
+  }
+  /* The opened passport: just a black outline around two cream pages. */
+  .pp-book {
+    position: relative;
+    width: var(--pp-w);
+    height: var(--pp-h);
+    display: flex;
+    flex-direction: column;
+    color: var(--ink, #2a2418);
+    filter: drop-shadow(5px 6px 0 rgba(42, 36, 24, 0.9));
+  }
+  .pp-sheet {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pp-sheet[hidden] {
+    display: none;
+  }
+  .pp-page {
+    position: relative;
+    flex: 1 1 0;
+    padding: 22px 26px;
+    background: var(--cream, #fffbf1);
+    border: 3px solid var(--ink, #2a2418);
+    overflow: hidden;
+  }
+  .pp-top {
+    border-radius: 14px 14px 3px 3px;
+    border-bottom-width: 1.5px;
+    overflow-y: auto;
+    /* left-aligned, but the whole block sits in the middle of the page, up
+       and down (the auto margins keep it scrollable, not cut off, if it
+       ever doesn't fit) */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    background: var(--pp-top-paper);
+  }
+  .pp-top > :first-child { margin-top: auto; }
+  .pp-top > :last-child { margin-bottom: auto; }
+  .pp-top u {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+  }
+  .pp-bottom {
+    border-radius: 3px 3px 14px 14px;
+    border-top-width: 1.5px;
+    padding-bottom: 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  .pp-spine {
+    display: none;
+  }
+  .pp-stamp {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 0 0 6px;
+    padding: 2px 9px;
+    font: 400 15px/1.2 var(--pp-hand);
+    letter-spacing: 0.04em;
+    color: var(--red, #b03a26);
+    border: 2px solid var(--red, #b03a26);
+    border-radius: 6px;
+    rotate: -3deg;
+  }
+  /* A short line over the name: the "prototype" stamp's handwriting and
+     red, but straight and with no box. */
+  .pp-tagline {
+    margin: 0 0 4px;
+    font: 400 17px/1.2 var(--pp-hand);
+    letter-spacing: 0.04em;
+    color: var(--red, #b03a26);
+  }
+  /* The project's name: the About panel's label style (capitals),
+     big and green, with the letters close together. */
+  .pp-title {
+    margin: 0 0 12px;
+    font: 800 clamp(1.5rem, 5vw, 2rem) / 1.1 var(--font-sans, system-ui, sans-serif);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    color: var(--green, #2b6a4e);
+  }
+  .pp-text {
+    margin: 0 0 8px;
+    font: 400 18px/1.3 var(--pp-hand);
+  }
+  .pp-proto {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-height: 120px;
+    margin-top: 6px;
+    border: 2.5px dashed var(--ink, #2a2418);
+    border-radius: 8px 12px 9px 11px / 11px 8px 12px 9px;
+    background: rgba(43, 106, 78, 0.08);
+    font: 400 20px/1 var(--pp-hand);
+    color: rgba(42, 36, 24, 0.55);
+  }
+  /* The prototype video. */
+  /* With a video, it fills the whole bottom page, edge to edge (cropped a
+     little if the shapes differ); the "prototype" stamp sits on top of it. */
+  .pp-bottom:has(.pp-proto-video) {
+    padding: 0;
+  }
+  .pp-proto-video {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: var(--pp-top-paper);
+  }
+  .pp-bottom:has(.pp-proto-video) .pp-stamp {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    z-index: 1;
+    margin: 0;
+    background: var(--cream, #fffbf1);
+  }
+  .pp-proto-video video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pp-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink, #2a2418);
+    background: var(--cream, #fffbf1);
+    border: 2.5px solid var(--ink, #2a2418);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink, #2a2418);
+  }
+  .pp-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  /* ── Turning a page (passport.js): copies of the pages, with the bottom one
+     swinging up and over the fold. ── */
+  .pp-turn {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    perspective: 1800px;
+    pointer-events: none;
+  }
+  .pp-turn .pp-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    box-sizing: border-box;
+  }
+  .pp-turn > .pp-top { top: 0; }
+  .pp-turn > .pp-bottom { top: 50%; }
+  .pp-turn-leaf {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 50%;
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+  }
+  .pp-turn-leaf .pp-page {
+    top: 0;
+    height: 100%;
+    backface-visibility: hidden;
+  }
+  .pp-turn-leaf .pp-face-back {
+    transform: rotateX(180deg);
+  }
+  .pp-flip {
+    position: absolute;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-left: -18px;
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink, #2a2418);
+    background: var(--cream, #fffbf1);
+    border: 2.5px solid var(--ink, #2a2418);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink, #2a2418);
+  }
+  .pp-prev { top: -18px; }
+  .pp-next { bottom: -18px; }
+  .pp-flip svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pp-flip:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .pp-count {
+    position: absolute;
+    left: 4px;
+    bottom: -30px;
+    margin: 0;
+    text-align: left;
+    font: 400 18px/1 var(--pp-hand);
+    color: var(--cream, #fffbf1);
+  }
+  .pp-flip:focus-visible,
+  .pp-close:focus-visible {
+    outline: 3px solid var(--red, #b03a26);
+    outline-offset: 3px;
+  }
+  /* ── The opening animation: a spread of two pages, upright (it's turned
+     sideways by the animation). Pages are page-width × page-height,
+     sized by passport.js. ── */
+  .pp-flyer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    visibility: hidden;
+    perspective: 1600px;
+    pointer-events: none;
+  }
+  .pp-spread {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .pp-leaf,
+  .pp-face {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 3px solid var(--ink, #2a2418);
+    border-radius: 3px 14px 14px 3px;
+    background: var(--cream, #fffbf1);
+    backface-visibility: hidden;
+  }
+  .pp-leaf {
+    left: 50%;
+    border-left-width: 1.5px;
+  }
+  .pp-cover {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+  }
+  .pp-face {
+    left: 0;
+    width: 100%;
+  }
+  /* The closed cover is just the passport art: same green, no outline.
+     The outline only shows up once it's flipped open. */
+  .pp-front {
+    background: none;
+    border: 0;
+  }
+  .pp-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .pp-back {
+    transform: rotateY(180deg);
+    background: var(--pp-top-paper);
+    border-radius: 14px 3px 3px 14px;
+    border-right-width: 1.5px;
+  }
+  @media (max-height: 640px) {
+    .pp-proto { min-height: 120px; }
+  }
+</style>

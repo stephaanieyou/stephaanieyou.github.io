@@ -156,6 +156,23 @@ next.addEventListener('click', () => {
   if (!reduceMotion.matches) gsap.fromTo(next, { opacity: 0, y: -3 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power1.out' });
 });
 
-// First thing at / : the postcard, on its note side. (Opened at another
-// page's address, /about and so on, that page shows instead.)
-if (document.body.dataset.page === 'table') open('note', stage);
+// "Start over" (the rewind button) reloads the site with every dish back
+// to how it was, but doesn't bring the postcard back: it leaves a note in
+// sessionStorage that the next load reads once and throws away.
+const SKIP = 'skipPostcard';
+document.querySelector('.start-over')?.addEventListener('click', (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  try {
+    sessionStorage.setItem(SKIP, '1');
+  } catch {} // storage blocked: the postcard just comes back
+});
+let skipPostcard = false;
+try {
+  skipPostcard = sessionStorage.getItem(SKIP) === '1';
+  sessionStorage.removeItem(SKIP);
+} catch {}
+
+// First thing at / : the postcard, on its note side (not after "start
+// over"). Opened at another page's address, /about and so on, that page
+// shows instead.
+if (document.body.dataset.page === 'table' && !skipPostcard) open('note', stage);

@@ -11,7 +11,7 @@
 //
 // Everything between the --- fences runs when Astro builds the page,
 // not in the visitor's browser. Use it to gather data for the HTML below.
-export type Page = 'table' | 'about' | 'projects' | 'resume' | 'contact';
+export type Page = 'table' | 'about' | 'projects' | 'playground' | 'resume' | 'contact';
 interface Props {
   page?: Page; // which page is open when it loads
 }
@@ -20,6 +20,7 @@ const titles: Record<Page, string> = {
   table: 'you, 食飯!',
   about: 'about me · you, 食飯!',
   projects: 'projects · you, 食飯!',
+  playground: 'playground · you, 食飯!',
   resume: 'résumé · you, 食飯!',
   contact: 'contact · you, 食飯!',
 };
@@ -36,6 +37,7 @@ import Panel from './Panel.astro';
 import AboutPanel from './AboutPanel.astro';
 import ProjectsPanel from './ProjectsPanel.astro';
 import Postcard from './Postcard.astro';
+import PassportOpen from './PassportOpen.astro';
 
 // Inter, served from this site (installed with npm, no Google request).
 // Use it in CSS as font-family: 'Inter Variable'.
@@ -274,12 +276,14 @@ const clipboardHtml =
           <span class="shortcuts-dot" aria-hidden="true">·</span>
           <a href="/projects" data-go="projects">projects</a>
           <span class="shortcuts-dot" aria-hidden="true">·</span>
+          <a href="/playground" data-go="playground">playground</a>
+          <span class="shortcuts-dot" aria-hidden="true">·</span>
           <a href="/resume" data-go="resume">resume</a>
           <span class="shortcuts-dot" aria-hidden="true">·</span>
           <a href="/contact" data-go="contact">contact</a>
         </nav>
         <!-- Start over: reloads the site at /, so every dish is back to how
-             it was and the postcard pops up again. -->
+             it was. The postcard stays away (info.js). -->
         <a class="start-over" href="/" aria-label="Start over" title="start over">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"></path><path d="M6.5 2.8v4.2h4.2"></path></svg>
         </a>
@@ -611,6 +615,9 @@ const clipboardHtml =
     <!-- The postcard (Postcard.astro, info.js): pops up first at /, and
          from the "i" (the note side) or the little menu (the menu side). -->
     <Postcard />
+
+    <!-- The passport, opened (PassportOpen.astro, passport.js). -->
+    <PassportOpen />
 
     <script is:inline>
       // ── Scale the stage to fit the window ──

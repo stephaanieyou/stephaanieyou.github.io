@@ -7,6 +7,7 @@ export const PATHS = {
   table: '/',
   about: '/about',
   projects: '/projects',
+  playground: '/playground',
   resume: '/resume',
   contact: '/contact',
 };
