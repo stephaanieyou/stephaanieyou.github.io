@@ -30,6 +30,7 @@ import { BUN } from '../scripts/bun-geometry.js';
 import { EGG } from '../scripts/egg-geometry.js';
 import { MOCHI } from '../scripts/mochi-geometry.js';
 import { COOKIE, shifted, fortuneBox, placed } from '../scripts/cookie-geometry.js';
+import { PASSPORT, inBox } from '../scripts/passport-geometry.js';
 import { contact } from '../data/contact.js';
 import Panel from './Panel.astro';
 import AboutPanel from './AboutPanel.astro';
@@ -39,6 +40,7 @@ import Postcard from './Postcard.astro';
 // Inter, served from this site (installed with npm, no Google request).
 // Use it in CSS as font-family: 'Inter Variable'.
 import '@fontsource-variable/inter';
+import '@fontsource/gaegu/400.css'; // the "still cooking up" note
 
 // The art: table.svg is shared; each dish has its own folder.
 import tableUrl from '../../art/table.svg?url';
@@ -145,6 +147,17 @@ const MENU_BOX = { x: 1112, y: 501, w: 257, h: 320 };
 // Where it's shown: 85% of its drawn size, nudged right. (To move or resize
 // it, change this; keep w/h in the same 257:320 shape.)
 const MENU_SPOT = { x: 1159, y: 525, w: 218, h: 272 };
+
+// ── The playground passport ──
+// Its decor, back to front, as [class name, file, piece]. They sit above
+// the passport, hidden until hover (passport.js).
+const passportDecor = [
+  ['cloud', 'decor-cloud', 'cloud'],
+  ['heart', 'decor-heart', 'heart'],
+  ['cloud-small', 'decor-cloud-small', 'cloudSmall'],
+  ['trail', 'decor-trail', 'trail'],
+  ['plane', 'decor-plane', 'plane'],
+] as const;
 
 // ── Helpers ──
 type Box = { x: number; y: number; w: number; h: number };
@@ -282,6 +295,37 @@ const clipboardHtml =
         {soupLayers.map((name) => (
           <img class="layer" src={soupUrl(name)} alt="" draggable="false" />
         ))}
+
+        <!-- The playground passport, top left (passport.js). One button: the
+             passport, the decor that pops out of it on hover, and "still
+             cooking up", stuck on its top-left corner. The button is the whole group's box plus
+             a margin, so the hover doesn't flicker. It comes before the
+             other dishes, so where it overlaps them, they get the clicks. -->
+        <button
+          class="scene-button passport-group"
+          id="passport"
+          type="button"
+          aria-label="Open the playground passport"
+          style={at(PASSPORT.box)}
+        >
+          <span class="passport-float" style={at(inBox(PASSPORT.pieces.passport))}>
+            <img class="passport-art" src="/art/passport/passport.svg" alt="" aria-hidden="true" draggable="false" />
+          </span>
+          {passportDecor.map(([name, file, piece]) => (
+            <span class={`passport-decor passport-${name}`} data-piece={piece} style={at(inBox(PASSPORT.pieces[piece]))}>
+              <img src={`/art/passport/${file}.svg`} alt="" aria-hidden="true" draggable="false" />
+            </span>
+          ))}
+          <span class="passport-pill-spot" style={`left: ${inBox(PASSPORT.pill).x + PASSPORT.pill.w / 2}px; top: ${inBox(PASSPORT.pill).y + PASSPORT.pill.h / 2}px;`}>
+            <span class="passport-pill" aria-hidden="true">
+              still cooking up
+              <svg class="passport-arrow" viewBox="0 0 30 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 2 L22 31" />
+                <path d="M14 29 L22 31 L22 22" />
+              </svg>
+            </span>
+          </span>
+        </button>
 
         <!-- A pineapple bun on a plate: click to take a bite. -->
         <button
@@ -589,6 +633,7 @@ const clipboardHtml =
       import '../scripts/resume-clipboard.js'; // the clipboard → Resume
       import '../scripts/bun.js'; // the pineapple bun (just for fun)
       import '../scripts/egg.js'; // the tea egg (the easter egg)
+      import '../scripts/passport.js'; // the playground passport
       import '../scripts/mochi.js'; // chopsticks + mochi (just for fun)
       import '../scripts/contact.js'; // the fortune cookie → Contact
       import '../scripts/pages.js'; // the address bar, and the links at the top (load this after the dishes)
@@ -774,6 +819,67 @@ const clipboardHtml =
      shows hover (a lift, a shadow, or a wiggle), set further down. */
   .scene-button:focus-visible {
     outline: none;
+  }
+
+  /* ── The playground passport (passport.js) ──
+     The whole button's box is the trigger (not just the painted shapes),
+     so the decor popping out doesn't flicker the hover. */
+  .passport-group {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .passport-float,
+  .passport-decor,
+  .passport-pill-spot {
+    position: absolute;
+    pointer-events: none;
+  }
+  .passport-float img,
+  .passport-decor img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The decor is hidden until hover (and on touch screens, always). */
+  .passport-decor {
+    visibility: hidden;
+    opacity: 0;
+  }
+  /* "still cooking up": a handwritten note to the passport's
+     north-west, with an arrow curving to the passport. Shown on
+     hover; on touch screens (no hover), always. */
+  .passport-pill-spot {
+    z-index: 1;
+    translate: -50% -50%; /* its middle on the spot */
+  }
+  .passport-pill {
+    position: relative;
+    display: block;
+    white-space: nowrap;
+    color: var(--ink);
+    font: 400 17px/1 'Gaegu', 'Caveat Brush', cursive;
+  }
+  /* The arrow curves from under the words down to the passport. */
+  .passport-arrow {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 30px;
+    height: 36px;
+    margin-top: 2px;
+    overflow: visible;
+  }
+  @media (hover: hover) {
+    .passport-pill {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+  /* Focus: a red ring around the passport (and the same reveal as hover) */
+  #passport:focus-visible .passport-art {
+    outline: 3px solid #b03a26;
+    outline-offset: 4px;
+    border-radius: 10px;
   }
 
   /* The cup's layers, stacked on top of each other. */

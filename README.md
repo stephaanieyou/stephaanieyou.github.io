@@ -29,6 +29,7 @@ art/
   chopsticks-svg/    chopsticks + cat rest             → the chopsticks for the mochi
   fortune-cookie-svg/ plate, two wings, slip, crumbs  → Contact ("done eating? 飽啦")
   bag-svg/           thank-you bag + card (not used now; replaced by the fortune cookie)
+  passport-svg/      passport + 5 decor pieces         → the playground (coming; copies in public/art/passport/)
 src/
   pages/             one file per address: / (index), /about, /projects, /resume, /contact.
                      Each is one line: Cafe.astro with that page already open
@@ -49,6 +50,8 @@ src/
     resume-clipboard.js  the clipboard's clip-pop + zoom into the bill
     bun.js           the pineapple bun's bite
     egg.js           peeling the tea egg
+    passport.js      the playground passport's hover reveal; openPlayground() (a stub for now)
+    passport-geometry.js  where the passport and its decor go
     mochi.js         chopsticks grab mode for the mochi
     contact.js       done eating → turns into a fortune cookie; crack it for your fortune (contact)
     pages.js         each page's address; the links at the top, "say hi", and back/forward (no animation)
@@ -89,11 +92,11 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - Once the broth fills the screen it turns green, and the panel fades in
 - About me panel ("meet the chef"): quieter and more professional than the rest of the site. Green page, cream words, yellow accents. Inter, with the script font for "about me" and small accents.
   - Row 1: a wide (4:3) polaroid of me (white frame, washi tape, tilted −4°); next to it the heading ("MEET THE CHEF" in small Inter capitals, then "about me" big in yellow script, a thin line under both) and a short, all-lowercase bio with a list of what I do outside of work (all one size)
-  - A line across the page, then Row 2: two equal-height cards: "What do I bring to the table?" ("I take ideas from 0 to 1." in yellow Times New Roman italic, then a numbered list; card titles in small spaced capitals like "MEET THE CHEF") and a cream "Where I thrive" card (ending in "say hi")
+  - A line across the page, then Row 2: three equal-height cards (card titles in small spaced capitals like "MEET THE CHEF"): "What do I bring to the table?" (a numbered list), then a card with no title, just a Venn diagram of three see-through plates seen from above, labeled product, data, and engineering, darker where they overlap, with "me" in yellow script where all three meet, and under it "I work at the intersection of product, data, and engineering.", then a cream "Where I thrive" card (ending in "say hi"). Between 900px and 1180px wide, the "bring" and plates cards sit side by side, with "Where I thrive" across the bottom
   - "sound like your cup of tea? say hi →" is a link to /contact: About closes and the fortune cookie is there, cracked open, at once
   - "← back to the table", ✕, and Esc all close it ("press [esc] to exit" next to the ✕; hidden on touch screens); focus starts on the heading and goes back to the spoon
   - Entrance: the polaroid drops in and the words fade up (under 0.8s). With "reduce motion": just a fade
-  - Two screens. The photo and words fill the first, with a "scroll for more ↓" nudge (fades once you scroll; not on phones). The line and the two cards fill the second. On bigger windows (wider than 900px, taller than 640px) the page snaps between the two: any scroll down (wheel, trackpad, arrows, Page Down, Space) brings the whole second screen into view, and any scroll up from it goes back (the CSS snap in `AboutPanel.astro`, plus a little help for wheels and trackpads in `about-panel.js`). On phones it scrolls freely. The line and cards are hidden until you scroll to them, then fade up (the second card a beat after the first). They hide again each time the page opens. Tabbing into a card shows it at once; with "reduce motion" they're just there
+  - Two screens. The photo and words fill the first, with a "scroll for more ↓" nudge (fades once you scroll; not on phones). The line and the three cards fill the second. On bigger windows (wider than 900px, taller than 640px) the page snaps between the two: any scroll down (wheel, trackpad, arrows, Page Down, Space) brings the whole second screen into view, and any scroll up from it goes back (the CSS snap in `AboutPanel.astro`, plus a little help for wheels and trackpads in `about-panel.js`). On phones it scrolls freely. The line and cards are hidden until you scroll to them, then fade up (the second card a beat after the first). They hide again each time the page opens. Tabbing into a card shows it at once; with "reduce motion" they're just there
   - Scrolls when it doesn't fit, with no scrollbar showing; the back/✕ bar stays pinned at the top and the page fades under it. Stacks on narrow windows
 
 **Milk tea → Projects**
@@ -141,6 +144,14 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - Once peeled, clicking does nothing yet, and its label changes to "Tea egg — peeled". Nothing is saved, so refreshing brings the shell back.
 - With "reduce motion": each piece just fades out
 - Moved 30px left and 12px up from where it's drawn so the plate doesn't touch the clipboard (`nudge` in `egg-geometry.js`)
+
+**Playground passport (top left)**
+- A passport, floating very slowly (3px, 4s). The art and its spots are in canvas px (2880×1800), halved to the table's 1440×900 (`passport-geometry.js`)
+- Hover or Tab to it (about 0.9s): it lifts and tilts, and its decor comes out of it: a cloud puffs out (squash and stretch), a heart pops in and then pulses, a small cloud puffs out, the dotted trail draws itself left to right, a plane flies in along it and floats, and a handwritten "still cooking up" note with an arrow to the passport fades up north-west of it (its spot is `PILL` in `passport-geometry.js`). Moving off plays it backwards, a bit faster. Focus shows a red ring around the passport too
+- The whole group, plus a margin, is one button ("Open the playground passport"), so the decor popping out doesn't flicker the hover. Where its margin overlaps the tea egg's plate, the egg gets the clicks
+- Clicking it (or Enter) calls `openPlayground()`: a stub for now (next: a passport that opens and flips)
+- Touch screens (no hover): the pill always shows; the decor never comes out
+- With "reduce motion": no float or pulse; hover just fades the decor and pill in and out
 
 **Mochi + chopsticks (playground, no page)**
 - A tray with three mochi (Korean, mango, strawberry daifuku), each its own button, plus chopsticks resting on a cat rest
@@ -216,6 +227,7 @@ All art is drawn on a 2880×1800 canvas, shown on the 1440×900 stage.
 - [ ] Storefront with an Enter button, shown before the postcard
 - [ ] Easter egg screen: clicking the peeled tea egg opens it (`peel()` in `egg.js` is where it goes)
 - [ ] Different utensils for different things (the teaspoon is set aside for now). A top-down stir was considered: it would need top-view art, and dragging the side-view cup was tried and removed because it didn't feel smooth.
+- [ ] The playground: the passport opens and flips (`openPlayground()` in `passport.js`)
 - [ ] Photos in the postcard's letter: a small strip of polaroids you swipe (or arrow) through, each with a hand-written caption
 
 **Later**

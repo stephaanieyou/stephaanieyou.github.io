@@ -7,7 +7,7 @@
 // there's none of this. Either way, focus goes to the big heading, so
 // screen readers start there.
 //
-// Below the first screen, the divider and the two cards ([data-reveal])
+// Below the first screen, the divider and the three cards ([data-reveal])
 // wait, hidden, until you scroll to them, then fade up (the CSS is in
 // AboutPanel.astro). "scroll for more ↓" fades once you've scrolled.
 import { gsap } from 'gsap';

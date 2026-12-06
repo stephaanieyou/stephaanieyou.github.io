@@ -12,9 +12,8 @@
 //
 // The photo is public/img/stephanie.jpg (a 4:3 crop of about-me.JPG, 800×600:
 // twice the size it's shown, for sharp screens).
-// Fonts: Inter, with the site's script font for "about me" and small accents,
-// and Times New Roman italic for "I take ideas from 0 to 1." (built into Macs,
-// iPhones and Windows, so nothing to load).
+// Fonts: Inter, with the site's script font for "about me" and small accents
+// ("me" in the middle of the plates, "say hi").
 ---
 
 <dialog id="about" class="panel about" aria-labelledby="about-title">
@@ -86,11 +85,10 @@
       <div class="about-second">
       <hr class="about-divider" data-reveal />
 
-      <!-- Row 2: two cards -->
+      <!-- Row 2: three cards -->
       <div class="about-cards">
         <section class="about-card" aria-labelledby="about-bring" data-reveal>
           <h2 id="about-bring">What do I bring to the table?</h2>
-          <p class="about-card-lead">I take ideas from 0&nbsp;to&nbsp;1.</p>
           <ol class="about-list">
             <li>
               <strong>Product sense with technical depth:</strong> I can define what to
@@ -107,8 +105,37 @@
           </ol>
         </section>
 
+        <!-- 2. Where I work: a Venn diagram of three plates, seen from above,
+             overlapping. Their see-through fills get darker where they
+             overlap; "me" is where all three meet. The line under it says
+             the same in words. -->
+        <section class="about-card about-card-plates" aria-labelledby="about-plate" data-reveal style="--reveal-delay: 0.12s">
+          <svg class="about-plates" viewBox="0 0 300 296" role="img" aria-label="Three overlapping plates, like a Venn diagram: product, data, and engineering, with me in the middle, where all three overlap.">
+            <g class="plate">
+              <circle class="plate-dish" cx="150" cy="104" r="84" />
+              <circle class="plate-rim" cx="150" cy="104" r="66" />
+            </g>
+            <g class="plate">
+              <circle class="plate-dish" cx="102" cy="188" r="84" />
+              <circle class="plate-rim" cx="102" cy="188" r="66" />
+            </g>
+            <g class="plate">
+              <circle class="plate-dish" cx="198" cy="188" r="84" />
+              <circle class="plate-rim" cx="198" cy="188" r="66" />
+            </g>
+            <!-- the labels just outside their plates -->
+            <text class="plate-label" x="150" y="11">product</text>
+            <text class="plate-label" x="56" y="292">data</text>
+            <text class="plate-label" x="244" y="292">engineering</text>
+            <text class="plate-me" x="150" y="168">me</text>
+          </svg>
+          <p class="about-plates-caption" id="about-plate">
+            I work at the intersection of product, data, and engineering.
+          </p>
+        </section>
+
         <!-- The one cream card, so it stands out on the green -->
-        <section class="about-card about-card-cream" aria-labelledby="about-thrive" data-reveal style="--reveal-delay: 0.12s">
+        <section class="about-card about-card-cream" aria-labelledby="about-thrive" data-reveal style="--reveal-delay: 0.24s">
           <h2 id="about-thrive">Where I thrive</h2>
           <p>
             Collaborative, customer-facing teams that move fast, ship with care, and
@@ -427,10 +454,10 @@
     background: color-mix(in srgb, var(--cream) 40%, transparent);
   }
 
-  /* ── Row 2: two cards, equal height ── */
+  /* ── Row 2: three cards, equal height ── */
   .about-cards {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1.25fr 1fr 1fr;
     gap: 20px;
   }
   .about-card {
@@ -451,13 +478,59 @@
     color: var(--cream); /* (yellow on green is 4.4:1: only for large text) */
   }
 
-  /* 1. A big yellow line in Times New Roman italic ("I take ideas from 0 to 1."),
-        then a numbered list with the numbers in small yellow circles */
-  .about-card-lead {
-    margin: -4px 0 20px;
-    font: italic 400 42px/1.1 'Times New Roman', Times, serif;
-    color: var(--yellow); /* large text, so 3:1 is enough (it's 4.2:1) */
+  /* 2. The plates: just the Venn diagram of three plates, with a line
+        under it. Each plate is see-through cream, so the overlaps get darker
+        (2 plates), and darkest where all three meet, with "me" in yellow
+        script. */
+  .about-card-plates {
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
   }
+  .about-plates {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    overflow: visible;
+  }
+  .about-plates-caption {
+    max-width: 300px;
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .plate-dish {
+    fill: color-mix(in srgb, var(--cream) 10%, transparent);
+    stroke: var(--cream);
+    stroke-width: 1.5;
+  }
+  .plate-rim {
+    fill: none;
+    stroke: color-mix(in srgb, var(--cream) 30%, transparent);
+    stroke-width: 1.25;
+  }
+  .plate-label {
+    fill: var(--cream);
+    font: 600 12px/1 var(--font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-anchor: middle;
+  }
+  /* "me": outlined in the color of the middle (where three plates
+     overlap), so the plates' lines don't run through it */
+  .plate-me {
+    fill: var(--yellow);
+    stroke: color-mix(in srgb, var(--cream) 31%, var(--green));
+    stroke-width: 7px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font: 400 42px/1 var(--font-script);
+    text-anchor: middle;
+  }
+
+  /* 1. A numbered list with the numbers in small yellow circles */
   .about-list {
     margin: 0;
     padding: 0;
@@ -492,7 +565,7 @@
     font-weight: 600;
   }
 
-  /* 2. The cream card */
+  /* 3. The cream card */
   .about-card-cream {
     border-color: var(--ab-paper);
     background: var(--ab-paper);
@@ -534,6 +607,14 @@
   @media (max-width: 1180px) {
     .about-intro {
       gap: 40px;
+    }
+    /* Two across: what I bring and the plates side by side, then where I
+       thrive across the bottom */
+    .about-cards {
+      grid-template-columns: 1.25fr 1fr;
+    }
+    .about-card-cream {
+      grid-column: 1 / -1;
     }
   }
   /* Narrow: everything stacks. */
