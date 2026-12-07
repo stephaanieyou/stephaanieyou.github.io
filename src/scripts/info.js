@@ -187,4 +187,13 @@ try {
 // First thing at / : the postcard, on its note side (not after "start
 // over"). Opened at another page's address, /about and so on, that page
 // shows instead.
-if (document.body.dataset.page === 'table' && !skipPostcard) open('note', stage);
+if (document.body.dataset.page === 'table' && !skipPostcard) {
+  // On a phone the "better on a laptop" note is up first. A modal dialog would make
+  // that note (and its button) unclickable, so wait until it's dismissed.
+  const phoneNote = document.getElementById('rotate-hint');
+  if (phoneNote && getComputedStyle(phoneNote).display !== 'none') {
+    document.getElementById('rotate-hint-go')?.addEventListener('click', () => open('note', stage), { once: true });
+  } else {
+    open('note', stage);
+  }
+}

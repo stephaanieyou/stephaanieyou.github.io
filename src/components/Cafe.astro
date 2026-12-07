@@ -263,6 +263,15 @@ const clipboardHtml =
       </filter>
     </svg>
 
+    <!-- Phones: the table is too small to use, so say it's best on a laptop/desktop.
+         Shown only by the media query in the style block below. -->
+    <div id="rotate-hint" role="alert">
+      <p class="rotate-icon" aria-hidden="true">💻</p>
+      <p>this renders better on a laptop or desktop</p>
+      <p class="rotate-sub">the table is set for a wider screen. a phone-friendly version is on the way!</p>
+      <button type="button" id="rotate-hint-go">look around anyway</button>
+    </div>
+
     <!-- tabindex="-1": the postcard can hand keyboard focus to the table itself. -->
     <main id="stage" tabindex="-1" aria-label="A table with wonton soup and milk tea">
       <!-- The tabletop (off-white), then its green outline on top. Both
@@ -648,11 +657,53 @@ const clipboardHtml =
       import '../scripts/pages.js'; // the address bar, and the links at the top (load this after the dishes)
       import '../scripts/info.js'; // the postcard: first thing at /, the "i", and the little menu
       import '../scripts/boil.js'; // the hand-drawn jitter
+
+      // "look around anyway" on the phone note: put the note away for this visit.
+      document.getElementById('rotate-hint-go')?.addEventListener('click', () => {
+        document.body.classList.add('hint-dismissed');
+      });
     </script>
   </body>
 </html>
 
 <style is:global>
+  /* Phones only (touch screens: narrow, or short when sideways): show only the "better on a laptop or desktop" note.
+     Open dialogs (the postcard, the pages) are hidden too, since they sit above everything else. */
+  #rotate-hint { display: none; }
+  @media (pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+    #rotate-hint {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      text-align: center;
+      background: #f3efdf;
+      color: #2f5d3a;
+      font-family: 'Caveat Brush', 'Gaegu', cursive;
+      font-size: 32px;
+    }
+    #rotate-hint p { margin: 0; }
+    #rotate-hint .rotate-icon { font-size: 64px; }
+    #rotate-hint .rotate-sub { font-family: 'Inter Variable', sans-serif; font-size: 15px; color: #555; max-width: 280px; }
+    body:not(.hint-dismissed) dialog { display: none !important; }
+    body.hint-dismissed #rotate-hint { display: none; }
+    #rotate-hint-go {
+      margin-top: 8px;
+      padding: 12px 22px;
+      font: inherit;
+      font-size: 22px;
+      color: #f3efdf;
+      background: #2f5d3a;
+      border: 0;
+      border-radius: 999px;
+    }
+  }
+
   /* Read by screen readers, not shown */
   .sr-only {
     position: absolute;
