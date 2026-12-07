@@ -15,16 +15,8 @@
 //   tags         up to 3, e.g. ["data", "stats"] (shown as #data #stats)
 //   headline     the big line, e.g. "Hispanic drivers were 74% more likely…"
 //   description  a sentence or two
-//   image        optional: a real chart or screenshot in public/, e.g.
-//                "/img/projects/traffic-stops.png" (the recipe shows a
-//                dashed "a picture's coming" box without one)
-//   imageAlt     what the image shows, for screen readers (needed with
-//                an image), e.g. "Bar chart: arrest rates by race"
-//   ingredients  the recipe's list (tools, data, people…)
-//   method       the recipe's numbered steps
-//   serves       a paragraph: who it was for, what came of it
-//   writeup      optional: a longer write-up, a page here ("/projects/…")
-//                or elsewhere ("https://…"). Adds "full write-up ↗"
+//   link         optional: the button on the drink's scrap, { label, href },
+//                e.g. { "label": "open in github", "href": "https://…" }
 //   status       "served" (done) or "brewing" (still in progress)
 // An empty list ([]) shows an empty menu: just the "?" mug.
 import { existsSync } from 'node:fs';
@@ -41,12 +33,7 @@ export interface Project {
   tags: string[];
   headline: string;
   description: string;
-  image?: string;
-  imageAlt?: string;
-  ingredients: string[];
-  method: string[];
-  serves: string;
-  writeup?: string;
+  link?: { label: string; href: string };
   status: 'served' | 'brewing';
 }
 
@@ -59,8 +46,6 @@ function check(entry: Record<string, unknown>, index: number): Project {
     typeof entry[key] === 'string' && (entry[key] as string).trim()
       ? (entry[key] as string)
       : fail(`"${key}" should be text`);
-  const maybeText = (key: string) =>
-    entry[key] === undefined || entry[key] === '' ? undefined : text(key);
   const list = (key: string) =>
     Array.isArray(entry[key]) && (entry[key] as unknown[]).every((item) => typeof item === 'string')
       ? (entry[key] as string[])
@@ -72,6 +57,14 @@ function check(entry: Record<string, unknown>, index: number): Project {
     if (!path.startsWith('/')) fail(`"${key}" should start with "/" (it's a file in public/)`);
     if (!existsSync(join(process.cwd(), 'public', path))) fail(`"${key}": there's no public${path}`);
     return path;
+  };
+
+  const checkLink = (value: unknown) => {
+    if (value === undefined) return undefined;
+    const link = value as { label?: unknown; href?: unknown };
+    if (typeof link?.label !== 'string' || typeof link?.href !== 'string' || !/^https?:\/\//.test(link.href))
+      return fail('"link" should look like { "label": "open in github", "href": "https://…" }');
+    return { label: link.label, href: link.href };
   };
 
   const project: Project = {
@@ -86,16 +79,10 @@ function check(entry: Record<string, unknown>, index: number): Project {
     tags: list('tags'),
     headline: text('headline'),
     description: text('description'),
-    image: file('image', maybeText('image')),
-    imageAlt: maybeText('imageAlt'),
-    ingredients: list('ingredients'),
-    method: list('method'),
-    serves: text('serves'),
-    writeup: maybeText('writeup'),
+    link: checkLink(entry.link),
     status: entry.status === 'served' || entry.status === 'brewing' ? entry.status : fail('"status" should be "served" or "brewing"'),
   };
   if (project.tags.length > 3) fail('"tags" can have at most 3');
-  if (project.image && !project.imageAlt) fail('an "image" needs an "imageAlt": a few words on what it shows');
   return project;
 }
 

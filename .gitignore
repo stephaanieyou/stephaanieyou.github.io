@@ -4,3 +4,6 @@ dist/
 .DS_Store
 # My resume (the source for the Resume page), kept out of git
 /You_Stephanie_Resume*
+
+# My dev notes (the old README), kept out of git
+/DEV-NOTES.md

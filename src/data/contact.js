@@ -5,5 +5,6 @@ import { site } from './site.js';
 export const contact = {
   email: site.links.email,
   linkedin: site.links.linkedin,
+  github: site.links.github,
   resume: site.links.resume,
 };

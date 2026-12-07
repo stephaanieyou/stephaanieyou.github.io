@@ -149,6 +149,18 @@ dialog.addEventListener('close', () => {
 });
 trapTab(dialog);
 
+// A link on the postcard that goes to one of the site's pages (the resume,
+// pages.js): put the postcard away at once so the page isn't behind it.
+for (const link of dialog.querySelectorAll('a[data-go]')) {
+  link.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    turning?.kill();
+    tl?.kill();
+    tl = null;
+    dialog.close();
+  });
+}
+
 // The easter egg in the return address: "??" → "nyc?" (and back).
 const next = dialog.querySelector('.postcard-next');
 next.addEventListener('click', () => {

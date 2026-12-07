@@ -278,7 +278,7 @@ const clipboardHtml =
           <span class="shortcuts-dot" aria-hidden="true">·</span>
           <a href="/playground" data-go="playground">playground</a>
           <span class="shortcuts-dot" aria-hidden="true">·</span>
-          <a href="/resume" data-go="resume">resume</a>
+          <a href="/resume" data-go="resume">résumé</a>
           <span class="shortcuts-dot" aria-hidden="true">·</span>
           <a href="/contact" data-go="contact">contact</a>
         </nav>
@@ -472,7 +472,8 @@ const clipboardHtml =
           <ul class="contact-links" role="list">
             <li><a href={`mailto:${contact.email}`}><span class="contact-icon" aria-hidden="true">✉</span> email</a></li>
             <li><a href={contact.linkedin} target="_blank" rel="noopener"><span class="contact-icon contact-in" aria-hidden="true">in</span> linkedin</a></li>
-            <li><a href={contact.resume} download><span class="contact-icon" aria-hidden="true">⤓</span> resume (pdf)</a></li>
+            <li><a href={contact.github} target="_blank" rel="noopener"><span class="contact-icon contact-in" aria-hidden="true">gh</span> github</a></li>
+            <li><a href={contact.resume} target="_blank" rel="noopener"><span class="contact-icon" aria-hidden="true">⤓</span> resume</a></li>
           </ul>
           <!-- Under the slip: how to put it away (hidden on touch screens) -->
           <p class="fortune-hint">click anywhere or press <kbd>esc</kbd> to exit</p>
@@ -504,9 +505,9 @@ const clipboardHtml =
 
     <Panel id="resume" label="Resume" eyebrow="the bill" title="résumé">
       <!-- The PDF, under the title so it's the first thing there; the
-           receipt lines below are for anyone who wants to scroll. Put the
-           file at public/resume.pdf (then this link works). -->
-      <a slot="aside" class="bill-download" href="/resume.pdf" download>
+           receipt lines below are for anyone who wants to scroll. It opens
+           the PDF on Google Drive (the link is in src/data/site.js). -->
+      <a slot="aside" class="bill-download" href={contact.resume} target="_blank" rel="noopener">
         take your receipt <span aria-hidden="true">⤓</span>
       </a>
       <!-- Laid out like a receipt: each line is "what ....... when" (the
@@ -535,8 +536,9 @@ const clipboardHtml =
               <p class="bill-line"><span class="bill-what"><span class="bill-what-words">Amazon</span></span><span class="bill-when">Aug 2026 – now</span></p>
               <p class="bill-role">Software Development Engineer · Austin, TX</p>
               <ul class="bill-notes">
-                <li>Safeguarded <strong>~2,000 customers</strong> from a repeat concessions outage by designing an alarm that halts faulty releases before production, making fully automated deployments safe</li>
-                <li>Spearheaded real-time monitoring of an <strong>AI customer-service chatbot</strong> feature that reduces customers’ chat time by partnering with the chatbot’s owning team on a <strong>CloudWatch</strong> dashboard</li>
+                <li>Building a <strong>self-serve warranty</strong> experience for customers by designing an <strong>agentic JSON workflow</strong> that submits and tracks claims on their behalf</li>
+                <li>Drove <strong>CI/CD</strong> automation for a legacy workflow system serving <strong>10+ clients</strong> by building a fully automated pipeline, getting changes to the first production stage in <strong>under 3 hours</strong></li>
+                <li>Safeguarded <strong>~2,000 customers</strong> from a repeat concessions outage by designing an alarm that automatically halts faulty releases before production</li>
               </ul>
             </li>
             <li>
@@ -571,7 +573,7 @@ const clipboardHtml =
             <li>
               <p class="bill-line"><span class="bill-what"><span class="bill-what-words">Statistical Analysis of Racial Bias in Traffic Enforcement</span></span><span class="bill-when">Apr – May 2026</span></p>
               <ul class="bill-notes">
-                <li>Found Hispanic drivers were <strong>74% more likely</strong> to be arrested through statistical analysis of a civil rights case</li>
+                <li>Found Hispanic drivers had <strong>74% higher odds</strong> of arrest at traffic checkpoints after adjusting for vehicle searches, through statistical analysis of a civil rights case</li>
                 <li>Defended the findings in a mock trial by translating statistics into a clear argument for a non-technical jury</li>
               </ul>
             </li>
@@ -1293,6 +1295,7 @@ const clipboardHtml =
   }
   .fortune .contact-links {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 0 22px;
   }

@@ -152,10 +152,10 @@ const addOns = [
             <p class="postcard-name">{site.name}</p>
             <p class="postcard-role">{site.title}</p>
             <ul class="postcard-links">
+              <li><a href={`mailto:${site.links.email}`}>email <span aria-hidden="true">↗</span></a></li>
               <li><a href={site.links.linkedin} target="_blank" rel="noopener">linkedin <span aria-hidden="true">↗</span></a></li>
               <li><a href={site.links.github} target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a></li>
               <li><a href={site.links.resume} target="_blank" rel="noopener">resume <span aria-hidden="true">↗</span></a></li>
-              <li><a href={`mailto:${site.links.email}`}>email <span aria-hidden="true">↗</span></a></li>
             </ul>
           </div>
           <!-- The postage (hand-drawn, in public/art/postcard/): a round egg
